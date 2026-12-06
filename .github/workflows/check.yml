@@ -1,0 +1,17 @@
+name: Pilot checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: dotnet restore server --locked-mode
+      - run: dotnet run --project server --no-restore -- --self-test
+      - run: pwsh -NoProfile -File tests/Pair.Tests.ps1
+      - run: for f in assets/*.js tests/*.cjs; do node --check "$f"; done
+      - run: bash azure/package.sh

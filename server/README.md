@@ -80,3 +80,7 @@ The supplied adapter uses one server process. Its server-side token cache and se
 ## Check a configured deployment
 
 Open the checker in a private browser, sign in with a test account, and compare the method groups with that account's Security info. Run the separate context check, inspect the matching Entra sign-in event and applicable policy, then sign out. A fresh request to `/api/readiness` should return HTTP 401. Open the guide again with live mode disabled to confirm the offline experience.
+
+## Paired deployment
+
+See the [paired pilot](../azure/PILOT.md) for resource-specific enforcement. The context flow above belongs to standalone mode. In a pair the status is `signed-in` (A) or `target-reached` (B). Only A reads `GET /v1.0/me/authentication/methods` via delegated `UserAuthenticationMethod.Read`. B uses `not-requested` for the inventory. The app returns the UTC opening time and request reference for review by a separate operator. The method record has `assurance` (pra, nonPra, recovery, unknown) and `fit` (candidate, outside, unknown). A phishing-resistant method can be outside a restricted target. A collapsed list called `excluded` retains family and counts for explanations without personal labels, model text or registration dates. The paired checker is available in English and German via `?lang=de`.

@@ -3,42 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
   <meta name="description" content="Set up and test Windows Hello for Business, macOS Platform SSO, an Authenticator passkey or a FIDO2 security key for your work or school account.">
   <title>Setup guides · Auth Guidance · frank.cloud</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/guides.css">
+  <link rel="stylesheet" href="assets/pilot.css">
+  <link rel="stylesheet" href="assets/studio.css">
+  <script src="assets/profile.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-head">
-    <div class="wrap mast">
-      <a class="wordmark" href="index.html">frank<span>.</span>cloud</a>
-      <nav class="nav" aria-label="Main navigation">
-        <a href="migration.html">Migration playbook</a>
-        <a href="guides.html" aria-current="page">Setup guides</a>
-        <a href="checker.html">Sign-in checker</a>
-      <a href="azure.html">Run on Azure</a></nav>
-    </div>
-  </header>
+  <header class="site-head"><div class="wrap mast">
+    <div class="mast-id"><a class="wordmark" href="index.html">frank<span>.</span>cloud</a><span class="series-name">Authguidance</span></div>
+    <nav class="nav" aria-label="Main navigation"><a href="checker.html">Sign-in check</a><a href="compare.html">Policy lab</a><a href="guides.html" aria-current="page">Setup</a><a href="migration.html">Rollout</a><a href="azure.html">Azure</a></nav>
+  </div></header>
   <main class="wrap guide-shell" id="main">
-    <header class="guide-title">
+    <div class="guide-banner"><header class="guide-title">
       <p class="kicker">Setup guides</p>
       <h1>Set up your<br><span class="guide-accent">sign-in method.</span></h1>
       <p>Start with the computer, phone or key you have with you. You'll need your work or school account and a way to verify your identity during setup.</p>
-    </header>
-    <div class="guide-layout">
+    </header><img src="assets/methods-study.webp" width="1536" height="1024" alt="A phone and a hardware security key on separate glass blocks."></div>
+    <p id="guide-notice"></p><div class="guide-layout">
       <nav class="guide-nav" aria-label="On this page">
         <h2>On this page</h2>
-        <a href="#windows">Windows Hello</a>
-        <a href="#mac">Mac Platform SSO</a>
-        <a href="#phone">Phone passkey</a>
-        <a href="#key">Security key</a>
+        <a data-method="windows" href="#windows">Windows Hello</a>
+        <a data-method="mac" href="#mac">Mac Platform SSO</a>
+        <a data-method="phone" href="#phone">Phone passkey</a>
+        <a data-method="key" href="#key">Security key</a>
         <a href="#backup">Backup &amp; recovery</a>
       </nav>
       <div class="guide-articles">
-        <section class="guide-section" id="windows" aria-labelledby="windows-title">
+        <section class="guide-section" id="windows" data-method="windows" aria-labelledby="windows-title"><img class="guide-shot" loading="lazy" width="900" height="600" src="assets/prism-windows.webp" alt="">
           <div class="guide-copy">
             <p class="kicker">Windows PC</p>
             <h2 id="windows-title">Windows Hello for Business</h2>
@@ -56,7 +53,7 @@
           </div>
         </section>
 
-        <section class="guide-section" id="mac" aria-labelledby="mac-title">
+        <section class="guide-section" id="mac" data-method="mac" aria-labelledby="mac-title"><img class="guide-shot" loading="lazy" width="900" height="600" src="assets/prism-mac.webp" alt="">
           <div class="guide-copy">
             <p class="kicker">macOS</p>
             <h2 id="mac-title">Mac Platform SSO</h2>
@@ -74,7 +71,7 @@
           </div>
         </section>
 
-        <section class="guide-section" id="phone" aria-labelledby="phone-title">
+        <section class="guide-section" id="phone" data-method="phone" aria-labelledby="phone-title"><img class="guide-shot" loading="lazy" width="900" height="600" src="assets/prism-phone.webp" alt="">
           <div class="guide-copy">
             <p class="kicker">iPhone or Android</p>
             <h2 id="phone-title">A passkey in Authenticator</h2>
@@ -93,7 +90,7 @@
           </div>
         </section>
 
-        <section class="guide-section" id="key" aria-labelledby="key-title">
+        <section class="guide-section" id="key" data-method="key" aria-labelledby="key-title"><img class="guide-shot" loading="lazy" width="900" height="600" src="assets/prism-key.webp" alt="">
           <div class="guide-copy">
             <p class="kicker">USB or NFC</p>
             <h2 id="key-title">A FIDO2 security key</h2>

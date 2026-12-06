@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text.Json.Serialization;
 using System.Security.Claims;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Identity.Client;
 using Microsoft.Identity.Web;
 
@@ -10,10 +11,17 @@ public record Credential(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Label,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Model,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Registered);
-public record MethodGroup(string Name, string Kind, bool Resistant, int Count, Credential[] Credentials);
+public record MethodGroup(string Name, string Kind, bool Resistant, int Count, Credential[] Credentials, string Fit)
+{
+    public string Assurance => Resistant ? "pra" : Name switch {
+        "Other registration" => "unknown",
+        "Recovery email" or "Temporary Access Pass" => "recovery",
+        _ => "nonPra"
+    };
+}
 public record SessionEvidence(string Status, string Detail,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ActivationUrl = null);
-public record Inventory(string Status, MethodGroup[] Methods)
+public record Inventory(string Status, MethodGroup[] Methods, int HiddenCount = 0, MethodGroup[]? Excluded = null, string? Issue = null)
 {
     public static Inventory Unavailable => new("unavailable", []);
 }
@@ -21,6 +29,18 @@ public record Inventory(string Status, MethodGroup[] Methods)
 public static class Readiness
 {
     public const string Scope = "https://graph.microsoft.com/UserAuthenticationMethod.Read";
+
+    public static bool IsPilot(ClaimsPrincipal? user, Guid tenant, Guid pilot) =>
+        tenant != Guid.Empty && pilot != Guid.Empty &&
+        Guid.TryParse(user?.GetTenantId(), out var t) && t == tenant &&
+        Guid.TryParse(user?.GetObjectId(), out var u) && u == pilot;
+
+    public static SessionEvidence PairSession(string role) => role switch
+    {
+        "guide" => new("signed-in", "Entra issued an ID token for the guide. Open the second app to test access to its protected resource."),
+        "proof" => new("target-reached", "Entra issued an ID token for the test app. An operator can verify the applied policy in the matching sign-in event. An earlier authentication may have satisfied the requirement."),
+        _ => throw new ArgumentOutOfRangeException(nameof(role))
+    };
 
     // OIDC middleware validates the ID token and protects the subsequent session cookie.
     public static SessionEvidence Session(ClaimsPrincipal user, string? contextId, string? activationUrl = null)
@@ -58,42 +78,59 @@ public static class Readiness
     }
 
     public static async Task<Inventory> ReadInventory(HttpClient client, ITokenAcquisition tokenService,
-        ClaimsPrincipal user, CancellationToken cancellation)
+        ClaimsPrincipal user, CancellationToken cancellation, MethodProfile profile)
     {
         try
         {
-            var token = await tokenService.GetAccessTokenForUserAsync([Scope], user: user);
+            var token = await tokenService.GetAccessTokenForUserAsync([Scope], authenticationScheme: OpenIdConnectDefaults.AuthenticationScheme, user: user);
             using var request = new HttpRequestMessage(HttpMethod.Get, "https://graph.microsoft.com/v1.0/me/authentication/methods");
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             using var response = await client.SendAsync(request, cancellation);
-            if (!response.IsSuccessStatusCode) return Inventory.Unavailable;
+            if (!response.IsSuccessStatusCode) return Inventory.Unavailable with { Issue = "Graph " + (int)response.StatusCode };
             using var json = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(cancellation));
-            return Summarize(json.RootElement);
+            return Summarize(json.RootElement, profile);
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or MsalException
-            or MicrosoftIdentityWebChallengeUserException || ex is OperationCanceledException && !cancellation.IsCancellationRequested)
+            or MicrosoftIdentityWebChallengeUserException or InvalidOperationException or ArgumentException || ex is OperationCanceledException && !cancellation.IsCancellationRequested)
         {
-            return Inventory.Unavailable;
+            return Inventory.Unavailable with { Issue = ex switch {
+                MicrosoftIdentityWebChallengeUserException or MsalUiRequiredException => "SignInRequired",
+                HttpRequestException or OperationCanceledException => "Connection",
+                JsonException => "ResponseFormat",
+                _ => "TokenAcquisition"
+            }};
         }
     }
 
-    public static Inventory Summarize(JsonElement root)
+    public static Inventory Summarize(JsonElement root, MethodProfile? profile = null)
     {
         if (root.ValueKind != JsonValueKind.Object || root.TryGetProperty("@odata.nextLink", out _)
             || !root.TryGetProperty("value", out var items) || items.ValueKind != JsonValueKind.Array)
             return Inventory.Unavailable;
 
-        var groups = new Dictionary<(string Name, string Kind, bool Resistant), List<Credential?>>();
+        profile ??= MethodProfile.Default;
+        int hiddenCount=0;
+        var excluded = new Dictionary<(string Name, string Kind, bool Resistant, string Fit), int>();
+        var groups = new Dictionary<(string Name, string Kind, bool Resistant, string Fit), List<Credential?>>();
         foreach (var item in items.EnumerateArray())
         {
             if (item.ValueKind != JsonValueKind.Object || Field(item, "@odata.type") is not string type)
                 return Inventory.Unavailable;
-            var group = Classify(type, item);
+            var details = Classify(type, item);
+            var fit = details.Name == "Other registration" ? "unknown" : profile.Assess(type, details.Resistant, Field(item,"aaGuid"), Field(item,"attestationLevel"));
+            var group=(details.Name, details.Kind, details.Resistant, fit);
+            if (details.Resistant && (!profile.VisibleMethods.Contains(details.Kind) || (profile.KeysOnly && fit=="outside")))
+            {
+                excluded[group] = excluded.GetValueOrDefault(group) + 1;
+                hiddenCount++;
+                continue;
+            }
             if (!groups.TryGetValue(group, out var entries)) groups[group] = entries = [];
             entries.Add(group.Resistant ? Describe(item) : null);
         }
-        return new Inventory("available", groups.Select(g => new MethodGroup(g.Key.Name, g.Key.Kind, g.Key.Resistant, g.Value.Count, g.Value.OfType<Credential>().ToArray()))
-            .OrderByDescending(g => g.Resistant).ThenBy(g => g.Name, StringComparer.Ordinal).ToArray());
+        return new Inventory("available", groups.Select(g => new MethodGroup(g.Key.Name, g.Key.Kind, g.Key.Resistant, g.Value.Count, g.Value.OfType<Credential>().ToArray(),g.Key.Fit))
+            .OrderByDescending(g => g.Resistant).ThenBy(g => g.Name, StringComparer.Ordinal).ToArray(),hiddenCount,
+            excluded.Select(x=>new MethodGroup(x.Key.Name, x.Key.Kind, x.Key.Resistant, x.Value, [], x.Key.Fit)).ToArray());
     }
 
     private static Credential Describe(JsonElement item)

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "target": "phishingResistantMfa",
+  "visibleMethods": ["windows", "mac", "phone", "key"],
+  "allowedAAGUIDs": []
+}

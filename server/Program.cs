@@ -10,6 +10,12 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Identity.Web;
 
+if (args is ["--describe-profile", var profilePath, var catalogPath])
+{
+    var result=MethodProfile.Load(profilePath, catalogPath);
+    Console.WriteLine(JsonSerializer.Serialize(new { profile=result.Profile, digest=result.Digest }, JsonSerializerOptions.Web));
+    return;
+}
 if (args.Contains("--self-test"))
 {
     SelfTest.Run();
@@ -19,7 +25,14 @@ if (args.Contains("--self-test"))
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 var live = config.GetValue<bool>("Guidance:Live");
-var readMethods = config.GetValue("Guidance:ReadMethods", true);
+var role = config["Guidance:Role"] ?? "standalone";
+if (role is not ("standalone" or "guide" or "proof"))
+    throw new InvalidOperationException("Unknown Guidance:Role.");
+var paired = role != "standalone";
+var peerOrigin = OptionalHttpsUrl(config["Guidance:PeerOrigin"], "PeerOrigin");
+var peer = peerOrigin?.GetLeftPart(UriPartial.Authority);
+var pilotValid = Guid.TryParse(config["Guidance:PilotObjectId"], out var pilot) && pilot != Guid.Empty;
+var readMethods = role != "proof" && config.GetValue("Guidance:ReadMethods", true);
 var contextId = config["Guidance:PhishingResistantContext"];
 if (string.IsNullOrWhiteSpace(contextId)) contextId = null;
 if (contextId != null && !Regex.IsMatch(contextId, @"\Ac[1-9][0-9]?\z"))
@@ -30,6 +43,11 @@ if (appServiceOrigin is not null && (string.IsNullOrEmpty(Environment.GetEnviron
     || appServiceOrigin.PathAndQuery != "/" || appServiceOrigin.Fragment.Length > 0))
     throw new InvalidOperationException("AppServiceOrigin requires an App Service worker and a bare HTTPS origin.");
 var activationUrl = OptionalHttpsUrl(config["Guidance:ActivationUrl"], "ActivationUrl")?.AbsoluteUri;
+if (paired && (contextId != null || activationUrl != null))
+    throw new InvalidOperationException("The paired deployment uses resource policies. Clear the standalone context and activation URL.");
+if (paired && live && (!pilotValid || peerOrigin == null || peerOrigin.PathAndQuery != "/" ||
+    peerOrigin.Fragment.Length > 0 || peerOrigin.Host == appServiceOrigin?.Host))
+    throw new InvalidOperationException("A paired pilot requires a user ID and a distinct HTTPS peer origin.");
 
 builder.Services.AddDataProtection().AddKeyManagementOptions(options =>
     options.XmlRepository = new MemoryKeyRepository());
@@ -55,11 +73,16 @@ if (live)
         options.ResponseType = "code";
         options.UsePkce = true;
         options.TokenValidationParameters.ValidateIssuer = true;
+        options.TokenValidationParameters.ValidateAudience = true;
+        options.TokenValidationParameters.ValidAudience = client.ToString();
+        if (role == "proof") options.Scope.Remove("offline_access");
         if (readMethods) options.Scope.Add(Readiness.Scope);
         var originalRedirect = options.Events.OnRedirectToIdentityProvider;
         options.Events.OnRedirectToIdentityProvider = async e =>
         {
             await originalRedirect(e);
+            if (paired && e.Properties.Items.TryGetValue("pilotReference", out var reference))
+                e.ProtocolMessage.SetParameter("client-request-id", reference);
             if (contextId is not null && e.Properties.Items.ContainsKey("check"))
                 e.ProtocolMessage.SetParameter("claims", JsonSerializer.Serialize(new
                 {
@@ -70,19 +93,33 @@ if (live)
         options.Events.OnTokenValidated = async e =>
         {
             await originalValidated(e);
-            if (!Guid.TryParse(e.Principal?.FindFirstValue("tid"), out var tenant) || tenant != directory)
+            if (!Guid.TryParse(e.Principal?.GetTenantId(), out var tenant) || tenant != directory)
                 e.Fail("Unexpected tenant.");
+            else if (paired && !Readiness.IsPilot(e.Principal, directory, pilot))
+                e.Fail("This account is outside the pilot.");
+            else if (paired && e.Properties != null)
+                e.Properties.Items["openedUtc"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
         };
         options.Events.OnRemoteFailure = e =>
         {
+            // Restrict the diagnostic to a protocol code or exception class.
+            // Never send provider messages, claims or account identifiers to the page.
+            var error = e.Failure?.GetBaseException();
+            var code = Regex.Match(e.Failure?.ToString() ?? "", @"\b(?:AADSTS|IDW|IDX)\d{4,10}\b").Value;
+            var message = error?.Message ?? "";
+            string[] categories = ["Unexpected tenant","outside the pilot","Correlation failed",
+                "unprotect","state is null","access_denied","invalid_client","invalid_request",
+                "invalid_scope","authentication failed","invalid_grant","server_error"];
+            var diagnostic = code.Length != 0 ? code : categories.FirstOrDefault(
+              c => message.Contains(c, StringComparison.OrdinalIgnoreCase)) ?? error?.GetType().Name ?? "Incomplete";
             e.HandleResponse();
-            e.Response.Redirect("/sign-in-incomplete");
+            e.Response.Redirect("/sign-in-incomplete?category=" + Uri.EscapeDataString(diagnostic));
             return Task.CompletedTask;
         };
     });
     builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme, options =>
     {
-        options.Cookie.Name = "__Host-frank-guidance";
+        options.Cookie.Name = "__Host-frank-" + role;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
@@ -97,6 +134,10 @@ if (live)
 
 var app = builder.Build();
 var site = Path.GetFullPath(config["Guidance:SiteRoot"] ?? Path.Combine(app.Environment.ContentRootPath, ".."));
+var (profile, digest)=MethodProfile.Load(Path.Combine(site,"assets","method-profile.json"),Path.Combine(site,"assets","hardware-catalog.json"));
+if (live && paired && !string.Equals(digest, config["Guidance:ProfileDigest"], StringComparison.OrdinalIgnoreCase))
+    throw new InvalidOperationException("Method profile differs from the profile verified at provisioning.");
+if (live && !paired && profile.KeysOnly) throw new InvalidOperationException("The key model restriction needs paired provisioning.");
 app.Use(async (http, next) =>
 {
     // App Service front end enforces HTTPS. Use the operator's canonical origin for
@@ -110,6 +151,10 @@ app.Use(async (http, next) =>
     http.Response.Headers["X-Content-Type-Options"] = "nosniff";
     http.Response.Headers["Referrer-Policy"] = "no-referrer";
     http.Response.Headers["X-Frame-Options"] = "DENY";
+    http.Response.Headers["Content-Security-Policy"] =
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+    if (paired) http.Response.Headers["X-Robots-Tag"] = "noindex, nofollow";
+    if (http.Request.IsHttps) http.Response.Headers["Strict-Transport-Security"] = "max-age=31536000";
     if (live && !http.Request.IsHttps)
     {
         http.Response.StatusCode = StatusCodes.Status400BadRequest;
@@ -125,19 +170,26 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/assets"
 });
 
-app.MapGet("/", () => Results.File(Path.Combine(site, "index.html"), "text/html;charset=utf-8"));
-foreach (var page in new[] { "index.html", "guides.html", "checker.html", "azure.html", "front-door.html", "migration.html" })
+app.MapGet("/", () => role == "proof" ? Results.Redirect("/checker.html") : Results.File(Path.Combine(site, "index.html"), "text/html;charset=utf-8"));
+foreach (var page in new[] { "index.html", "guides.html", "checker.html", "azure.html", "front-door.html", "migration.html", "compare.html" })
+{
+    if (role == "proof" && page != "checker.html" && peer != null) {
+        app.MapGet("/" + page, () => Results.Redirect(peer + "/" + page));
+        continue;
+    }
     app.MapGet("/" + page, () => Results.File(Path.Combine(site, page), "text/html;charset=utf-8"));
-foreach (var document in new[] { "README.md", "ARTWORK.md", "LICENSE", "azure/README.md", "server/README.md" })
+}
+foreach (var document in new[] { "README.md", "ARTWORK.md", "LICENSE", "azure/README.md", "azure/PILOT.md", "server/README.md" })
     app.MapGet("/" + document, () => Results.File(Path.Combine(site, document), "text/plain;charset=utf-8"));
 
-app.MapGet("/api/config", () => Results.Ok(new { live, checkAvailable = live && contextId != null }));
+app.MapGet("/api/config", () => Results.Ok(new { live, role, peer, profile, inventoryEnabled = live && readMethods, checkAvailable = live && contextId != null }));
 if (live)
 {
     app.UseAuthentication();
     app.MapGet("/login", (HttpContext http) =>
     {
-        var properties = new AuthenticationProperties { RedirectUri = "/checker.html" };
+        var properties = new AuthenticationProperties { RedirectUri = http.Request.Query["lang"] == "de" ? "/checker.html?lang=de" : "/checker.html" };
+        if (paired) properties.Items["pilotReference"] = Guid.NewGuid().ToString();
         if (http.Request.Query["check"] == "1")
         {
             if (contextId is null) return Info("Session check unavailable", "Your administrator can enable the phishing-resistant authentication context.");
@@ -150,8 +202,15 @@ if (live)
     {
         if (http.User.Identity?.IsAuthenticated != true) return Results.Unauthorized();
         var inventory = readMethods
-            ? await Readiness.ReadInventory(clients.CreateClient("Graph"), tokens, http.User, http.RequestAborted)
+            ? await Readiness.ReadInventory(clients.CreateClient("Graph"), tokens, http.User, http.RequestAborted, profile)
             : Inventory.Unavailable;
+        if (paired) {
+            var props = (await http.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme)).Properties;
+            var reference = props?.GetString("pilotReference");
+            var openedUtc = props?.GetString("openedUtc");
+            return Results.Ok(new { role, openedUtc, reference, session = Readiness.PairSession(role),
+                inventory = role == "proof" ? new Inventory("not-requested", []) : inventory });
+        }
         return Results.Ok(new { session = Readiness.Session(http.User, contextId, activationUrl), inventory });
     });
 
@@ -165,13 +224,17 @@ if (live)
               <button class="button" type="submit">Sign out</button>
             </form>
             """;
-        return Info("Sign out", "End this guidance session and return to the guide.", form);
+        return Info("Sign out", paired ? "This ends the local session on this host. Sign out on the other host separately. Your Microsoft session stays open." : "End this guidance session and return to the guide.", form);
     });
 
     app.MapPost("/logout", async (HttpContext http, IAntiforgery antiforgery) =>
     {
         if (http.User.Identity?.IsAuthenticated != true) return Results.Unauthorized();
         if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();
+        if (paired) {
+            await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return Results.Redirect("/checker.html");
+        }
         return Results.SignOut(new AuthenticationProperties { RedirectUri = "/" },
             [CookieAuthenticationDefaults.AuthenticationScheme, OpenIdConnectDefaults.AuthenticationScheme]);
     });

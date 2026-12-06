@@ -2,6 +2,22 @@
 
 An open-source field guide for teams migrating a Microsoft Entra organization to phishing-resistant authentication. The playbook helps a rollout owner plan waves and decide when to enforce. The setup guides and optional sign-in checker help the people in each wave enroll, test and recover.
 
+## Try the paired pilot
+
+[Open the field guide](https://frank-authguidance.azurewebsites.net/) · [Explore the policy lab and profile editor](https://frank-authguidance.azurewebsites.net/compare.html#profiles) · [Read the field report](https://frank.cloud/blog/two-entra-apps-passkey-rollout)
+
+![The guide with separate readiness and sign-in checks](docs/portal.webp)
+
+The public pages and fictional examples are open to everyone. Personal sign-in is limited to the assigned pilot account. Use the [two-app Free F1 runbook](azure/PILOT.md) to provision your own isolated pair. App A reviews a signed-in user’s supported methods under an MFA baseline. App B receives a separate ID token under its own strength requirement. A preview plan mirrors the two policies in report-only mode. Nothing in the browser edits a tenant policy.
+
+The [default profile](profiles/phishing-resistant.json) matches the built-in phishing-resistant MFA strength. The [security key example](profiles/security-keys.json) pairs the checker with a custom strength limited to explicitly listed FIDO2 models. The [profile editor](compare.html#profiles) exports JSON for use by the operator. Review registration attestation separately. Read the runbook before provisioning. The F1 pilot leaves the tenant’s authentication method settings untouched.
+
+## What can my method do?
+
+[Try the fictional account in English](https://frank-authguidance.azurewebsites.net/checker.html?example) · [Methoden auf Deutsch prüfen](https://frank-authguidance.azurewebsites.net/checker.html?example&lang=de) · [Compare a hardware profile](https://frank-authguidance.azurewebsites.net/checker.html?example&scenario=hardware)
+
+The first app uses delegated `UserAuthenticationMethod.Read` on Microsoft Graph. Each supported registration gets a plain-language explanation and a separate assessment against the target. For example, an Authenticator passkey resists phishing and a push approval can be relayed. A missing or unfamiliar method stays unassessed. The second app makes its own sign-in request. See [Microsoft’s API reference](https://learn.microsoft.com/en-us/graph/api/authentication-list-methods?view=graph-rest-1.0) and [method combinations](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths).
+
 ## Start with the guide
 
 Unzip the project and open [index.html](index.html) in a browser. The pages, font, artwork and fictional checker examples work offline. Public reference links and the optional Microsoft sign-in flow require connectivity.
@@ -17,19 +33,19 @@ Unzip the project and open [index.html](index.html) in a browser. The pages, fon
 
 ## Host it
 
-For a static host, copy all six root HTML files, the assets directory, LICENSE, ARTWORK.md, README.md, azure/README.md and server/README.md. Serve them at the same path. The checker uses labeled examples on a static host. Publishing the full source tree as a web root would expose operator files.
+For a static host, copy all seven root HTML files, the assets directory, LICENSE, ARTWORK.md, README.md, azure/README.md, azure/PILOT.md and server/README.md. Serve them at the same path. The checker uses labeled examples on a static host. Publishing the full source tree as a web root would expose operator files.
 
 For live account results, use the .NET 10 server. It validates a single-tenant Microsoft sign-in and can read the user's own authentication method inventory. The optional step-up checks an authentication context configured by the operator. The checker cannot determine tenant-wide migration coverage. Use Entra reporting and Conditional Access policy results for rollout decisions.
 
-For an Azure pilot, transfer this source ZIP to the deployment workstation. Use the App Service runbook to build the **deployment ZIP** there. The source archive and the deployment archive have different layouts. The Azure template uses managed identity federation for the app credential. It supports the built-in App Service hostname and managed TLS for custom hostnames. The optional edge template provisions either a restricted public-origin Standard topology (with the companion app settings) or a Premium Private Link origin. Read the tier guide before selecting parameters.
+For the original single-app B1 design, transfer this source ZIP to the deployment workstation. Use the App Service runbook to build the **deployment ZIP** there. The source archive and the deployment archive have different layouts. The Azure template uses managed identity federation for the app credential. It supports the built-in App Service hostname and managed TLS for custom hostnames. The optional edge template provisions either a restricted public-origin Standard topology (with the companion app settings) or a Premium Private Link origin. Read the tier guide before selecting parameters.
 
 ## Project layout
 
 - Root HTML files are the editable pages. There is no frontend build step.
-- `assets/` contains the responsive styles, checker script, local font and two original generated illustrations.
+- `assets/` contains the responsive styles, checker script, local font and original generated illustrations and the public method profile.
 - `server/` contains the ASP.NET Core live adapter, locked NuGet dependencies and its self-test.
 - `azure/main.bicep` provisions the App Service pilot. `azure/front-door.bicep` adds an optional edge. `azure/package.sh` creates a deployable artifact.
-- [Artwork notes](ARTWORK.md) describe how the two editorial images were made.
+- [Artwork notes](ARTWORK.md) describe how the editorial images were made.
 
 ## License
 

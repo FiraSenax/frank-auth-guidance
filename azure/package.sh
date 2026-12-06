@@ -14,9 +14,12 @@ dotnet publish "$project" -c Release --no-restore -o "$stage/app" \
 
 mkdir -p "$stage/app/public/assets/fonts" "$stage/app/public/azure" "$stage/app/public/server"
 public_files=(
-  index.html guides.html checker.html azure.html front-door.html migration.html
-  README.md LICENSE ARTWORK.md azure/README.md server/README.md
-  assets/site.css assets/guides.css assets/azure.css assets/checker.js assets/mark.svg
+  index.html guides.html checker.html azure.html front-door.html migration.html compare.html
+  README.md LICENSE ARTWORK.md azure/README.md server/README.md azure/PILOT.md
+  assets/workday.webp assets/prism-key.webp assets/prism-proof.webp assets/prism-windows.webp assets/prism-mac.webp assets/prism-phone.webp assets/studio.css
+  assets/key-study.webp assets/edge-study.webp assets/methods-study.webp assets/rollout-study.webp
+  assets/pilot.css assets/model.css assets/method-profile.json assets/hardware-catalog.json assets/profile.js
+  assets/site.css assets/guides.css assets/azure.css assets/methods.js assets/checker.js assets/mark.svg
   assets/touch.webp assets/backup.webp assets/fonts/manrope-variable.ttf assets/fonts/OFL.txt
 )
 for asset in "${public_files[@]}"; do
