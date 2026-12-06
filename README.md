@@ -1,0 +1,36 @@
+# Authguidance by frank.cloud
+
+An open-source field guide for teams migrating a Microsoft Entra organization to phishing-resistant authentication. The playbook helps a rollout owner plan waves and decide when to enforce. The setup guides and optional sign-in checker help the people in each wave enroll, test and recover.
+
+## Start with the guide
+
+Unzip the project and open [index.html](index.html) in a browser. The pages, font, artwork and fictional checker examples work offline. Public reference links and the optional Microsoft sign-in flow require connectivity.
+
+| If you are… | Start here |
+| --- | --- |
+| Planning a pilot or deciding whether a cohort can move to enforcement | [Organization migration playbook](migration.html) |
+| Helping someone register Windows Hello, a Mac platform credential, a mobile passkey or a hardware key | [Setup and recovery guides](guides.html) |
+| Investigating what a session and a registration inventory actually show | [Sign-in checker](checker.html) |
+| Running the live advisor locally in your own tenant | [Server setup and API contract](server/README.md) |
+| Preparing a test deployment from a separate workstation | [Run on Azure](azure.html) and the [copyable operator runbook](azure/README.md) |
+| Choosing an edge tier or restricting a Standard origin | [Azure Front Door Standard and Premium](front-door.html) |
+
+## Host it
+
+For a static host, copy all six root HTML files, the assets directory, LICENSE, ARTWORK.md, README.md, azure/README.md and server/README.md. Serve them at the same path. The checker uses labeled examples on a static host. Publishing the full source tree as a web root would expose operator files.
+
+For live account results, use the .NET 10 server. It validates a single-tenant Microsoft sign-in and can read the user's own authentication method inventory. The optional step-up checks an authentication context configured by the operator. The checker cannot determine tenant-wide migration coverage. Use Entra reporting and Conditional Access policy results for rollout decisions.
+
+For an Azure pilot, transfer this source ZIP to the deployment workstation. Use the App Service runbook to build the **deployment ZIP** there. The source archive and the deployment archive have different layouts. The Azure template uses managed identity federation for the app credential. It supports the built-in App Service hostname and managed TLS for custom hostnames. The optional edge template provisions either a restricted public-origin Standard topology (with the companion app settings) or a Premium Private Link origin. Read the tier guide before selecting parameters.
+
+## Project layout
+
+- Root HTML files are the editable pages. There is no frontend build step.
+- `assets/` contains the responsive styles, checker script, local font and two original generated illustrations.
+- `server/` contains the ASP.NET Core live adapter, locked NuGet dependencies and its self-test.
+- `azure/main.bicep` provisions the App Service pilot. `azure/front-door.bicep` adds an optional edge. `azure/package.sh` creates a deployable artifact.
+- [Artwork notes](ARTWORK.md) describe how the two editorial images were made.
+
+## License
+
+The project's original code, text and artwork are provided under the [MIT License](LICENSE), to the extent rights can be granted. Manrope is distributed under its [SIL Open Font License](assets/fonts/OFL.txt). External documentation, linked services, product names and brand marks belong to their respective owners. The project includes no third-party product screenshots.

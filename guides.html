@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Set up and test Windows Hello for Business, macOS Platform SSO, an Authenticator passkey or a FIDO2 security key for your work or school account.">
+  <title>Setup guides · Auth Guidance · frank.cloud</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/guides.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head">
+    <div class="wrap mast">
+      <a class="wordmark" href="index.html">frank<span>.</span>cloud</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="migration.html">Migration playbook</a>
+        <a href="guides.html" aria-current="page">Setup guides</a>
+        <a href="checker.html">Sign-in checker</a>
+      <a href="azure.html">Run on Azure</a></nav>
+    </div>
+  </header>
+  <main class="wrap guide-shell" id="main">
+    <header class="guide-title">
+      <p class="kicker">Setup guides</p>
+      <h1>Set up your<br><span class="guide-accent">sign-in method.</span></h1>
+      <p>Start with the computer, phone or key you have with you. You'll need your work or school account and a way to verify your identity during setup.</p>
+    </header>
+    <div class="guide-layout">
+      <nav class="guide-nav" aria-label="On this page">
+        <h2>On this page</h2>
+        <a href="#windows">Windows Hello</a>
+        <a href="#mac">Mac Platform SSO</a>
+        <a href="#phone">Phone passkey</a>
+        <a href="#key">Security key</a>
+        <a href="#backup">Backup &amp; recovery</a>
+      </nav>
+      <div class="guide-articles">
+        <section class="guide-section" id="windows" aria-labelledby="windows-title">
+          <div class="guide-copy">
+            <p class="kicker">Windows PC</p>
+            <h2 id="windows-title">Windows Hello for Business</h2>
+            <p>Your PC holds a credential for your work account. A PIN, fingerprint or face unlocks it on that PC.</p>
+            <ol>
+              <li>Sign in to your organization's Windows PC. When Windows offers to set up Hello for your work account, start the enrollment and verify your identity.</li>
+              <li>Create a Windows Hello PIN. If your PC supports it, you can also enroll your face or fingerprint under <strong>Settings › Accounts › Sign-in options</strong>.</li>
+              <li>Lock the PC and unlock it with Hello. Then open a work app in your organization's supported browser and try signing in. The browser may reuse the Windows sign-in.</li>
+            </ol>
+            <details>
+              <summary>I already use a PIN on another PC</summary>
+              <p>Each PC has its own Hello credential. Set up Hello for your work account on the PC you want to use. If setup is unavailable, ask IT whether Hello for Business is enabled for your account.</p>
+            </details>
+            <a class="source" href="https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/deploy/prepare-users">Microsoft's Windows Hello enrollment guide</a>
+          </div>
+        </section>
+
+        <section class="guide-section" id="mac" aria-labelledby="mac-title">
+          <div class="guide-copy">
+            <p class="kicker">macOS</p>
+            <h2 id="mac-title">Mac Platform SSO</h2>
+            <p>With the Secure Enclave option, your Mac holds the private key for your work sign-in. Your administrator selects the Platform SSO method for your Mac.</p>
+            <ol>
+              <li>Complete your organization's Mac enrollment. When macOS shows <strong>Registration Required</strong>, choose <strong>Register</strong>.</li>
+              <li>Unlock the Mac, select your work account and complete the identity verification. Wait for the registration flow to finish.</li>
+              <li>For browser passkey sign-in, enable <strong>Company Portal</strong> as a passkey provider in the Mac's AutoFill &amp; Passwords settings. Open a supported work site, select the passkey and follow the macOS prompt.</li>
+            </ol>
+            <details>
+              <summary>Which Platform SSO method do I have?</summary>
+              <p>Check with your Mac administrator if you are unsure. Browser passkey use in this guide requires the Secure Enclave profile. Platform SSO also offers password and smart-card profiles with different sign-in experiences.</p>
+            </details>
+            <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/devices/device-join-microsoft-entra-company-portal?tabs=secure-enclave">Microsoft's Secure Enclave setup guide</a>
+          </div>
+        </section>
+
+        <section class="guide-section" id="phone" aria-labelledby="phone-title">
+          <div class="guide-copy">
+            <p class="kicker">iPhone or Android</p>
+            <h2 id="phone-title">A passkey in Authenticator</h2>
+            <p>This method lets you unlock a passkey with your phone. You can use it on the phone itself or with a nearby computer.</p>
+            <ol>
+              <li>Open Microsoft Authenticator on a supported phone. Add your work or school account, or select your existing account and choose <strong>Create a passkey</strong>.</li>
+              <li>Complete the identity check. Follow the prompts to set a screen lock and enable Authenticator as a passkey provider. Confirm the new passkey appears under your account.</li>
+              <li>At a fresh Microsoft sign-in, choose the passkey option. For a nearby computer, choose the phone option, scan the displayed QR code and unlock your phone. Both devices need Bluetooth and internet access.</li>
+            </ol>
+            <details>
+              <summary>How can I tell a passkey from a push approval?</summary>
+              <p>The sign-in screen asks you to use a passkey and your phone opens its passkey picker. A number-matching notification is a separate Authenticator method. Select the passkey option to test the credential you just added.</p>
+            </details>
+            <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-register-passkey-authenticator">Microsoft's Authenticator registration guide</a>
+            <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-sign-in-passkey-authenticator">Phone and cross-device sign-in instructions</a>
+          </div>
+        </section>
+
+        <section class="guide-section" id="key" aria-labelledby="key-title">
+          <div class="guide-copy">
+            <p class="kicker">USB or NFC</p>
+            <h2 id="key-title">A FIDO2 security key</h2>
+            <p>A portable key can hold a passkey for your work account. Check which key models your organization accepts before registering one.</p>
+            <ol>
+              <li>Open Microsoft Security info in a supported browser and sign in. Choose <strong>Add sign-in method</strong>, select the passkey or security-key option, then choose the physical security key as the save location.</li>
+              <li>Connect the key by USB or tap it on an NFC reader when prompted. Set or enter its PIN and confirm on the key. Give the registration a name you will recognize.</li>
+              <li>Start a new work sign-in and select the security key. Insert or tap it, then follow the verification prompt. Test any spare key separately.</li>
+            </ol>
+            <details>
+              <summary>Which PIN is the browser asking for?</summary>
+              <p>Check the prompt for the selected authenticator. The security key has its own PIN. If the prompt names a different device, return to the method picker and select your physical key.</p>
+            </details>
+            <a class="source" href="https://support.microsoft.com/en-us/accounts-billing/security/create-save-passkey">Microsoft's passkey setup and storage guide</a>
+          </div>
+        </section>
+
+        <section class="guide-section" id="backup" aria-labelledby="backup-title">
+          <div class="guide-copy">
+            <p class="kicker">Backup &amp; recovery</p>
+            <h2 id="backup-title">Keep a second way in.</h2>
+            <p>Pick another method your organization accepts that you could still use if you lost your primary device. A spare physical key stored separately is one option.</p>
+            <ol>
+              <li>Register the backup and make sure you can identify it in your account's Security info.</li>
+              <li>Keep your current session open. Start a separate sign-in, explicitly choose the backup and verify that it reaches the app you need.</li>
+              <li>When replacing a phone or key, test the replacement before removing the old registration. If a device is lost, contact your organization's support team and arrange to remove the missing credential.</li>
+            </ol>
+            <a class="button" href="https://mysignins.microsoft.com/security-info">Open Microsoft Security info</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-foot">
+    <div class="wrap foot-inner"><a class="wordmark" href="https://frank.cloud/">frank<span>.</span>cloud</a><span>Authentication field guide</span><a href="#main">Back to top</a></div>
+  </footer>
+</body>
+</html>

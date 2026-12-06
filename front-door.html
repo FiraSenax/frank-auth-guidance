@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Compare Azure Front Door tiers and deploy managed TLS, restricted origin access and uncached authentication routes.">
+  <title>Front Door Standard and Premium · frank.cloud</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/guides.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head"><div class="wrap mast">
+    <a class="wordmark" href="index.html">frank<span>.</span>cloud</a>
+    <nav class="nav" aria-label="Main navigation"><a href="migration.html">Migration playbook</a><a href="guides.html">Setup guides</a><a href="checker.html">Sign-in checker</a><a href="azure.html" aria-current="location">Run on Azure</a></nav>
+  </div></header>
+  <main id="main"><section class="wrap guide-shell">
+  <header class="guide-title">
+    <p class="kicker ruled">Hosting the migration helper</p>
+    <h1>Choose your<br><em>Front Door tier.</em></h1>
+    <p>For a pilot, direct App Service hosting is the shortest path. Add Front Door when the rollout needs a global entry point, edge controls or a private connection to the app.</p>
+    <a class="text-link" href="azure.html">App Service deployment guide</a>
+  </header>
+  <div class="guide-layout">
+    <nav class="guide-nav" aria-label="On this page">
+      <h2>On this page</h2>
+      <a href="#tiers">Compare the tiers</a>
+      <a href="#edge-tls">Certificates and DNS</a>
+      <a href="#connect">Create the edge</a>
+      <a href="#standard">Restrict Standard</a>
+      <a href="#premium">Approve Private Link</a>
+      <a href="#verify">Verify and operate</a>
+    </nav>
+    <div class="guide-articles">
+      <section id="tiers" class="guide-section guide-copy"><p class="kicker">Architecture decision</p><h2>What changes between tiers?</h2>
+        <div class="table-wrap"><table><caption>Choices for this App Service origin</caption><thead><tr><th>Decision</th><th>Standard</th><th>Premium</th></tr></thead><tbody>
+          <tr><th>Origin access</th><td>Public App Service endpoint. Restrict it to your edge profile.</td><td>Private Link to App Service. Approve the connection and disable public ingress.</td></tr>
+          <tr><th>Web application firewall</th><td>Custom match and rate-limit rules. You own the rule logic and tuning.</td><td>Custom rules plus Microsoft-managed rule sets and bot protection.</td></tr>
+          <tr><th>HTTPS and routing</th><td colspan="2">Both support managed custom-domain TLS, HTTPS forwarding, probes and configurable caching.</td></tr>
+          <tr><th>Cost drivers</th><td>Lower base fee. Model requests, traffic and any WAF charges.</td><td>Higher base fee with managed WAF and Private Link capabilities. Estimate traffic and logging for the pilot.</td></tr>
+        </tbody></table></div>
+        <p>Choose Standard if a tightly restricted public origin and custom WAF rules meet the requirement. Choose Premium when policy requires private origin connectivity, managed WAF rules or bot protection. Both still need application authentication, a correctly scoped Entra policy and operational testing.</p>
+        <p><a class="source" href="https://learn.microsoft.com/en-us/azure/frontdoor/front-door-cdn-comparison">Microsoft tier comparison</a><a class="source" href="https://azure.microsoft.com/en-us/pricing/details/frontdoor/">Front Door pricing</a></p>
+      </section>
+      <section id="edge-tls" class="guide-section guide-copy"><p class="kicker">Two TLS connections</p><h2>Give each hop its own hostname</h2>
+        <ol><li><strong>Browser to edge.</strong> Use a dedicated subdomain you control, for example <code>auth-pilot.frank.cloud</code> for a personal pilot. Front Door issues a managed certificate for that name. Validate ownership with the TXT value from Front Door and point the subdomain CNAME directly to the returned endpoint hostname. Monitor domain validation and certificate renewal.</li>
+        <li><strong>Edge to app.</strong> The template uses the actual App Service default hostname for the TLS connection and the origin Host header. App Service supplies its built-in certificate. HTTPS forwarding and certificate name checking stay enabled.</li>
+        <li><strong>App to Entra.</strong> Register <code>https://PUBLIC-HOST/signin-oidc</code> and <code>https://PUBLIC-HOST/signout-callback-oidc</code> as Web redirect URIs. Set <code>publicHost</code> on the app template to this same hostname. The backend builds callback URLs from this explicit setting.</li></ol>
+        <p>The edge hostname, the DNS target and the origin hostname serve different purposes. Keep the public CNAME pointed at Front Door for this topology. The direct App Service certificate walkthrough applies when App Service itself receives browser traffic.</p>
+        <a class="source" href="https://learn.microsoft.com/en-us/azure/frontdoor/domain">Front Door domain validation and renewal</a><a class="source" href="https://learn.microsoft.com/en-us/azure/frontdoor/end-to-end-tls">TLS on both connections</a>
+      </section>
+      <section id="connect" class="guide-section guide-copy"><p class="kicker">Operator runbook</p><h2>Create a profile and validate the subdomain</h2>
+        <p>Run these steps on the deployment workstation after completing the direct App Service pilot. Use the same resource group and shell variables as the Azure guide. Start with a new endpoint and subdomain. Select a tier before provisioning. Provisioning a profile incurs charges.</p>
+        <pre><code>profile='authguidance-edge'
+endpoint='&lt;globally available endpoint name&gt;'
+public_host='auth-pilot.frank.cloud'
+sku='Standard_AzureFrontDoor'
+edge=(--resource-group "$group" --template-file azure/front-door.bicep)
+params=(appName="$app" profileName="$profile" endpointName="$endpoint"
+        publicHost="$public_host" sku="$sku")
+az deployment group what-if "${edge[@]}" --parameters "${params[@]}"
+az deployment group create --name guidance-edge "${edge[@]}" --parameters "${params[@]}"
+az deployment group show -g "$group" -n guidance-edge --query properties.outputs
+az afd custom-domain show -g "$group" --profile-name "$profile" \
+  --custom-domain-name guidance-domain --query validationProperties</code></pre>
+        <ol><li>For Premium use <code>sku='Premium_AzureFrontDoor'</code> from the start. If the resource group region is unsuitable, append <code>privateLinkRegion=REGION</code> to <code>params</code>, selecting a supported region near the app.</li>
+        <li>Publish the validation token in the <code>_dnsauth</code> TXT record for the pilot subdomain. For the example, use the relative name <code>_dnsauth.auth-pilot</code> in the <code>frank.cloud</code> zone. In the Front Door domain pane, wait for the domain validation state to show <strong>Approved</strong>.</li>
+        <li>Attach the route with the command below. Create the <code>auth-pilot</code> CNAME pointing to the <code>dnsTarget</code> output. Wait for successful certificate provisioning and route propagation. This route serves only the associated custom domain.</li></ol>
+        <pre><code>az deployment group create --name guidance-edge "${edge[@]}" \
+  --parameters "${params[@]}" attachRoute=true</code></pre>
+        <p>Keep using <code>attachRoute=true</code> in subsequent deployments. The template creates routing and TLS. Configure a WAF policy and diagnostic settings separately as required.</p>
+      </section>
+      <section id="standard" class="guide-section guide-copy"><p class="kicker">Standard</p><h2>Close the public path around the edge</h2>
+        <p>Standard sends traffic to a public origin. In App Service, allow a request only when its source matches <code>AzureFrontDoor.Backend</code> <strong>and</strong> its <code>X-Azure-FDID</code> header matches the profile's Front Door ID. The service tag is shared across customers. A standalone header check accepts traffic from untrusted networks.</p>
+        <pre><code>fdid=$(az afd profile show -g "$group" --profile-name "$profile" \
+  --query frontDoorId -o tsv)
+test -n "$fdid" || exit 1
+# Use the fixed public egress CIDR of the authorized publishing runner.
+runner_cidr='&lt;runner egress IP&gt;/32'
+app_params=(appName="$app" appClientId="$client_id" publicHost="$public_host"
+            frontDoorProfileId="$fdid" publishRunnerCidr="$runner_cidr")
+# Append the same verified context and activation URL used in your pilot, if any.
+az deployment group what-if -g "$group" --template-file azure/main.bicep \
+  --parameters "${app_params[@]}"
+az deployment group create -g "$group" --name authguidance \
+  --template-file azure/main.bicep --parameters "${app_params[@]}"</code></pre>
+        <p>The companion template puts both checks on one allow rule and denies unmatched main-site traffic. It restricts SCM/Kudu separately to the publishing runner. Record these parameters with the deployment configuration. An app redeployment with default parameters would reopen direct ingress.</p>
+        <p>For WAF on Standard, associate the custom policy with this domain and <code>/*</code>. Test any rate limit with pilot traffic, including sign-in callbacks and users sharing an egress IP, before enabling blocking. Microsoft-managed rule sets and Bot Manager require Premium.</p>
+        <a class="source" href="https://learn.microsoft.com/en-us/azure/frontdoor/origin-security">Secure a Front Door origin</a><a class="source" href="https://learn.microsoft.com/en-us/azure/app-service/app-service-ip-restrictions">App Service and SCM access restrictions</a>
+      </section>
+      <section id="premium" class="guide-section guide-copy"><p class="kicker">Premium</p><h2>Approve and verify the private origin</h2>
+        <ol><li>On the web app, open <strong>Networking › Private endpoint connections</strong>. Match the pending connection to the intended Front Door profile and region, then approve it. Wait for the origin deployment to propagate.</li>
+        <li>Verify the checker through the custom domain. Prepare a private deployment path for SCM/Kudu with appropriate private DNS and a connected runner. The Front Door managed endpoint carries application traffic and does not provide a publishing workstation with private connectivity.</li>
+        <li>Redeploy <code>azure/main.bicep</code> with <code>publicHost</code> set to the edge hostname and <code>disablePublicOrigin=true</code>, retaining the pilot's existing settings. Test the public edge, direct-origin denial and the ability to publish a new package. Keep this setting in later deployments.</li>
+        <li>If using a managed WAF policy, associate the domain and route, review detection logs, tune the rules for the sign-in flow, then move to prevention.</li></ol>
+        <a class="source" href="https://learn.microsoft.com/en-us/azure/frontdoor/standard-premium/how-to-enable-private-link-web-app">Private Link for an App Service origin</a>
+      </section>
+      <section id="verify" class="guide-section guide-copy"><p class="kicker">Release checks</p><h2>Test the boundary and the user journey</h2>
+        <ul><li>From a public client, request <code>https://PUBLIC-HOST/api/config</code>. Expect HTTP 200 and the intended flags. Request the same path directly on the default App Service hostname. Standard should return HTTP 403. With Premium and public ingress disabled, direct public access should fail.</li>
+        <li>Keep the catch-all route uncached, including the checker, <code>/api/*</code>, login, logout and both OIDC callbacks. The adapter returns <code>Cache-Control: no-store</code>. If caching is added later, scope it to an explicit public-assets route. Verify with two different pilot accounts and again after sign-out.</li>
+        <li>Confirm an anonymous readiness request returns 401. Check that the login and logout callbacks return to the public hostname. Exercise a successful phishing-resistant check, an unconfirmed session and an interrupted sign-in.</li>
+        <li>Use Front Door metrics for origin health, 403s and 5xx responses. Choose diagnostic destinations and retention deliberately. Limit access to request URIs and client IPs, and keep authorization codes, tokens and cookie values out of application logs.</li>
+        <li>For rollback, keep the previous app package and deployment parameters. Roll back the package first if appropriate. For an edge cutover reversal, prepare the replacement hostname, valid certificate, permitted ingress and Entra callbacks before changing DNS. Retire unused edge resources after the rollback window to stop ongoing charges.</li></ul>
+        <a class="source" href="https://learn.microsoft.com/en-us/azure/frontdoor/front-door-caching">Front Door cache behavior</a><a class="source" href="https://learn.microsoft.com/en-us/azure/frontdoor/monitor-front-door">Monitor Front Door</a>
+      </section>
+    </div>
+  </div>
+</section>
+</main>
+  <footer class="site-foot"><div class="wrap foot-inner">
+    <a class="wordmark" href="https://frank.cloud/">frank<span>.</span>cloud</a>
+    <span>Authentication field guide</span>
+    <a href="https://frank.cloud/">Visit frank.cloud</a>
+  </div></footer>
+</body>
+</html>

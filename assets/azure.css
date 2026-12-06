@@ -1,0 +1,10 @@
+.operator-manual .guide-section { min-width: 0; }
+.operator-manual .guide-copy { max-width: 100%; }
+.operator-manual .guide-copy h3 { margin-top: 2rem; }
+.operator-manual .guide-copy a { color: #a7dafa; text-decoration: underline; text-underline-offset: .2em; }
+.operator-manual code { font: .9em/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+.operator-manual pre { margin: 1.15rem 0 1.6rem; padding: 1rem 1.2rem; max-width: 100%; overflow-x: auto; border: 1px solid #343847; border-radius: .65rem; background: #101218; }
+.operator-manual pre code { color: #c6deea; overflow-wrap: normal; }
+.operator-manual .table-scroll { overflow-x: auto; max-width: 100%; }
+.operator-manual table { border-collapse: collapse; width: 100%; font-size: .96rem; }
+.operator-manual th, .operator-manual td { border-bottom: 1px solid #414656; padding: .8rem .65rem; vertical-align: top; text-align: left; }

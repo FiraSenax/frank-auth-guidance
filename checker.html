@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Read authentication evidence and see which methods an account has registered.">
+  <title>Sign-in checker · frank.cloud</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/checker.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head"><div class="wrap mast">
+    <a class="wordmark" href="index.html">frank<span>.</span>cloud</a>
+    <nav class="nav" aria-label="Main navigation"><a href="migration.html">Migration playbook</a><a href="guides.html">Setup guides</a><a href="checker.html" aria-current="page">Sign-in checker</a><a href="azure.html">Run on Azure</a></nav>
+  </div></header>
+  <main id="main">
+    <section class="wrap checker-head">
+      <p class="kicker ruled">Readiness advisor</p><h1>Check a <em>sign-in.</em></h1>
+      <p class="lead">See what a sign-in can tell you and which credentials are registered for the account.</p>
+    </section>
+    <section class="wrap checker-layout" aria-label="Authentication check">
+      <div class="check-panel">
+        <div id="mode" class="mode-tag">Example · fictional account</div>
+        <div id="offline-intro"><h2>Explore a sample result</h2><p>Choose an example to see how the advisor reads session evidence. The examples run entirely in your browser.</p></div>
+        <div id="live-controls" hidden></div>
+        <div id="sample-controls" hidden><label for="scenario">Example sign-in</label>
+          <select id="scenario"><option value="key">Security key used</option><option value="push">MFA with an unspecified method</option><option value="missing">Method inventory unavailable</option></select>
+        </div>
+        <noscript><p>Enable JavaScript to switch examples or connect to a configured advisor.</p></noscript>
+        <div id="result" aria-live="polite">
+          <h3>Session evidence</h3><p id="evidence">The example sign-in satisfied a policy requiring phishing-resistant MFA.</p>
+          <h3>Registered credentials</h3><div id="inventory"><ul class="inventory"><li><strong>FIDO2 security key</strong><span>1 registration</span></li><li><strong>Password</strong><span>1 registration</span></li></ul></div>
+        </div>
+      </div>
+      <aside class="check-aside"><p class="kicker">Reading the result</p><h2>Two different questions</h2>
+        <h3>What happened at sign-in?</h3><p>A policy result can confirm that a session met a phishing-resistant authentication requirement. Single sign-on can reuse an earlier authentication.</p>
+        <h3>What can I use next time?</h3><p>The inventory shows methods registered to the account. A key listed there might be in a drawer or on another computer.</p>
+        <a class="text-link" href="guides.html">Explore the setup guides</a>
+      </aside>
+    </section>
+</main>
+  <footer class="site-foot"><div class="wrap foot-inner">
+    <a class="wordmark" href="https://frank.cloud/">frank<span>.</span>cloud</a>
+    <span>Authentication field guide</span>
+    <a href="https://frank.cloud/">Visit frank.cloud</a>
+  </div></footer>
+</body>
+</html>

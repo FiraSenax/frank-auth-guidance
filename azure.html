@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Host the authentication field guide and its live Entra sign-in checker on Azure App Service.">
+  <title>Azure deployment · frank.cloud</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/guides.css">
+  <link rel="stylesheet" href="assets/azure.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head"><div class="wrap mast">
+    <a class="wordmark" href="index.html">frank<span>.</span>cloud</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="migration.html">Migration playbook</a><a href="guides.html">Setup guides</a><a href="checker.html">Sign-in checker</a><a href="azure.html" aria-current="page">Run on Azure</a>
+    </nav>
+  </div></header>
+  <main class="wrap guide-shell operator-manual" id="main">
+    <header class="guide-title">
+      <p class="kicker ruled">Deployment guide</p>
+      <h1>Run it on <em>Azure.</em></h1>
+      <p>Host the field guide on App Service and let people in your Entra tenant check their own sign-in. The project includes the infrastructure template, build script and operator runbook.</p>
+      <div class="actions"><a class="button primary" href="#prepare">Start the deployment guide</a><a class="text-link" href="azure/README.md">Read as Markdown</a></div>
+    </header>
+<div class="guide-layout"><nav class="guide-nav" aria-label="On this page"><h2>On this page</h2>
+<a href="#prepare">Before you start</a>
+<a href="#register">App registration</a>
+<a href="#provision">Provision Azure</a>
+<a href="#connect">Connect Entra</a>
+<a href="#deploy">Build and deploy</a>
+<a href="#verify">Verify the pilot</a>
+<a href="#tls">Custom-domain HTTPS</a>
+<a href="#edge">Front Door options</a>
+<a href="#operations">Troubleshooting</a>
+<a href="#handoff">Personal tenant handoff</a>
+<a href="#cleanup">Retire the pilot</a>
+</nav><div class="guide-articles">
+<section class="guide-section" id="prepare"><div class="guide-copy"><h2>Before you start</h2>
+<p>Use a dedicated resource group in Azure public cloud, an Azure subscription in the same tenant as your app registration, a current Azure CLI with Bicep support, the .NET 10 SDK, Bash, zip and unzip. Run the commands from the extracted project root. Your Azure operator needs permission to create the resource group, App Service plan, web app and managed identity, and to assign that identity to the web app. Your Entra operator needs permission to register an app, configure its credentials and arrange consent in this tenant.</p>
+<p>The template creates a <strong>billable Basic B1 App Service plan with one Linux worker</strong>. Check availability, subscription quota and regional pricing before deploying. Single-instance hosting suits a pilot. The adapter keeps its token cache and session protection keys in process memory, so a restart or release signs users out. Multiple instances need shared session protection and a distributed token cache. <a href="https://azure.microsoft.com/en-us/pricing/details/app-service/linux/">App Service pricing</a></p>
+</div></section>
+<section class="guide-section" id="register"><div class="guide-copy"><h2>1. Register the web app</h2>
+<ol>
+<li>In the Microsoft Entra admin center, open <strong>Entra ID › App registrations › New registration</strong>. Select <strong>Accounts in this organizational directory only</strong>. Save the <strong>Application (client) ID</strong> and <strong>Directory (tenant) ID</strong>.</li>
+<li>Under <strong>API permissions</strong>, add <strong>Microsoft Graph › Delegated permissions › UserAuthenticationMethod.Read</strong>. Remove the default User.Read permission if present. The advisor requests the signed-in user's methods. Arrange user or administrator consent according to your tenant's policy. <a href="https://learn.microsoft.com/en-us/graph/api/authentication-list-methods">Graph permissions for reading your own methods</a></li>
+<li>For a limited rollout, in <strong>Enterprise applications › your app › Properties</strong>, set <strong>Assignment required?</strong> to <strong>Yes</strong>, then assign the pilot users or group under <strong>Users and groups</strong>. The static guide will remain public. Add the Web redirect URIs and federated credential after Azure supplies the hostname and managed identity in step 3. <a href="https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app">Entra app registration</a></li>
+</ol>
+</div></section>
+<section class="guide-section" id="provision"><div class="guide-copy"><h2>2. Provision the Azure resources</h2>
+<p>Pick an available web app name using lowercase letters, numbers and hyphens. Replace the three placeholders below. The application ID is public configuration.</p>
+<pre><code class="language-bash">az login
+az account set --subscription '&lt;subscription ID&gt;'
+az account show --query '{subscription:name,tenant:tenantId}' -o table
+
+group='authguidance-pilot-rg'
+region='westeurope'
+app='&lt;globally available web app name&gt;'
+client_id='&lt;application client ID&gt;'
+az webapp list-runtimes --os linux -o tsv | grep -i dotnet
+az group create --name &quot;$group&quot; --location &quot;$region&quot;
+az deployment group what-if --resource-group &quot;$group&quot; \
+  --template-file azure/main.bicep --parameters appName=&quot;$app&quot; appClientId=&quot;$client_id&quot;
+az deployment group create --name authguidance --resource-group &quot;$group&quot; \
+  --template-file azure/main.bicep --parameters appName=&quot;$app&quot; appClientId=&quot;$client_id&quot;
+
+site_host=$(az deployment group show --name authguidance --resource-group &quot;$group&quot; \
+  --query properties.outputs.hostname.value -o tsv)
+az deployment group show --name authguidance --resource-group &quot;$group&quot; \
+  --query properties.outputs -o json
+</code></pre>
+<p>Confirm the CLI tenant matches your registration and the listed Linux stacks include .NET 10 before creating resources. The Bicep template owns the web app settings, requires HTTPS, turns off basic publishing credentials and starts the published DLL. Use the returned hostname for sign-in. <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-language-dotnetcore">App Service .NET runtime settings</a></p>
+</div></section>
+<section class="guide-section" id="connect"><div class="guide-copy"><h2>3. Connect the managed identity and callbacks</h2>
+<ol>
+<li>In your app registration, open <strong>Certificates &amp; secrets › Federated credentials › Add credential</strong>. Choose <strong>Managed identity</strong> and select the <strong>user-assigned</strong> identity named in the deployment output. Name the credential, for example <code>authguidance-host</code>.</li>
+<li>Verify that the issuer is <code>https://login.microsoftonline.com/&lt;tenant-id&gt;/v2.0</code>, the subject is the output <strong>identityPrincipalId</strong>, and the audience is <code>api://AzureADTokenExchange</code>. Save. Allow a few minutes for propagation. The Bicep settings supply the identity's <em>client</em> ID to Microsoft.Identity.Web, while the trust uses the identity's <em>principal</em> ID. <a href="https://learn.microsoft.com/en-us/entra/msidweb/authentication/certificateless">Configure credential federation</a></li>
+<li>Under <strong>Authentication › Add a platform › Web</strong>, register both URLs printed below. Keep the platform's implicit grant checkboxes cleared. The server uses the authorization code flow. Leave App Service's built-in Authentication feature disabled for this setup so the application handles the callbacks.</li>
+</ol>
+<pre><code class="language-bash">printf 'https://%s/signin-oidc\nhttps://%s/signout-callback-oidc\n' &quot;$site_host&quot; &quot;$site_host&quot;
+</code></pre>
+</div></section>
+<section class="guide-section" id="deploy"><div class="guide-copy"><h2>4. Build and deploy</h2>
+<pre><code class="language-bash">bash azure/package.sh
+az webapp deploy --resource-group &quot;$group&quot; --name &quot;$app&quot; \
+  --type zip --src-path build/auth-guidance-app.zip
+</code></pre>
+<p>The build script restores the locked dependencies, publishes the .NET app and places a selected set of public files in <code>public/</code>. The resulting ZIP has <code>AuthGuidance.dll</code> at its root. Keep a copy to roll back a release. Use Azure CLI 2.48.1 or later for Entra-authenticated ZIP deployment with SCM basic authentication disabled. <a href="https://learn.microsoft.com/en-us/azure/app-service/deploy-zip">ZIP deployment</a> · <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-basic-auth-disable">Deployment authentication</a></p>
+</div></section>
+<section class="guide-section" id="verify"><div class="guide-copy"><h2>5. Verify the pilot</h2>
+<pre><code class="language-bash">curl -fsS &quot;https://$site_host/api/config&quot;
+curl -sS -o /dev/null -w '%{http_code}\n' &quot;https://$site_host/api/readiness&quot;
+</code></pre>
+<p>Before enabling a context, expect <code>live: true</code>, <code>checkAvailable: false</code>, and HTTP <code>401</code> for the anonymous readiness request. Open the homepage and a setup guide. Sign in through <strong>Sign-in checker</strong> as an assigned pilot user, review consent, and compare the grouped method inventory with the account's Microsoft Security info. Complete sign-out and verify that the checker offers sign-in again.</p>
+<h3>Enable the optional phishing-resistant check</h3>
+<p>The stand-alone inventory works without a Conditional Access policy. To verify a session against a phishing-resistant requirement, the tenant needs the appropriate Conditional Access license and an administrator who can publish a dedicated authentication context and an enabled policy.</p>
+<ol>
+<li>Publish a dedicated authentication context under <strong>Entra ID › Conditional Access › Authentication context</strong>. Record its ID (<code>c1</code> through <code>c99</code>).</li>
+<li>Target that context in a policy requiring the built-in <strong>Phishing-resistant MFA</strong> authentication strength. Test the policy with the intended pilot identities and ensure every account permitted to use the checker is covered. Review exclusions, alternative grants and policy state with the policy owner. An uncovered context can still appear in a token.</li>
+<li>After confirming enforcement, re-run the Bicep deployment with its additional parameter. Retain the same parameters on future infrastructure deployments. If you have an enrollment request page, you may also supply <code>activationUrl='&lt;https URL&gt;'</code>.</li>
+<li>Check that <code>/api/config</code> reports <code>checkAvailable: true</code>. Test with a pilot user who can satisfy the policy and a pilot user who cannot. Inspect the Entra sign-in logs for the Conditional Access outcome. An unqualified session must never display a confirmed result. Clear the app's context setting if policy coverage changes. <a href="https://learn.microsoft.com/en-us/entra/identity-platform/developer-guide-conditional-access-authentication-context">Authentication context behavior</a></li>
+</ol>
+<pre><code class="language-bash">context_id='&lt;your verified context ID&gt;'
+az deployment group create --name authguidance --resource-group &quot;$group&quot; \
+  --template-file azure/main.bicep \
+  --parameters appName=&quot;$app&quot; appClientId=&quot;$client_id&quot; phishingResistantContext=&quot;$context_id&quot;
+</code></pre>
+</div></section>
+<section class="guide-section" id="tls"><div class="guide-copy"><h2>Serve a custom domain with Azure-managed HTTPS</h2>
+<p>The default App Service URL already has platform-managed HTTPS. For a public subdomain pointed directly at this app, Azure can issue and renew a free <strong>App Service Managed Certificate</strong>. The steps below use a new hostname, such as <code>auth.example.org</code>, in a public DNS zone you control. If visitors will reach the app through Front Door, follow the <a href="front-door.html">Front Door Standard and Premium guide</a> for edge TLS instead.</p>
+<ol>
+<li>
+<p>Get the DNS values from Azure and choose your real subdomain.</p>
+<pre><code class="language-bash">custom_host='auth.example.org'
+az webapp show -g &quot;$group&quot; -n &quot;$app&quot; \
+  --query '{cname:defaultHostName,verification:customDomainVerificationId}' -o json
+</code></pre>
+</li>
+<li>
+<p>At your DNS provider, create a <strong>CNAME</strong> named <code>auth</code> pointing <strong>directly</strong> at the returned default hostname, and a <strong>TXT</strong> named <code>asuid.auth</code> containing the returned verification value. Names are relative to the <code>example.org</code> zone. Disable any proxying or CNAME flattening for this subdomain. Allow the DNS changes to propagate, then confirm the domain in App Service. <a href="https://learn.microsoft.com/en-us/azure/app-service/app-service-web-tutorial-custom-domain">Map an App Service custom hostname</a></p>
+<pre><code class="language-bash">dig +short CNAME &quot;$custom_host&quot;
+dig +short TXT &quot;asuid.$custom_host&quot;
+az webapp config hostname add -g &quot;$group&quot; --webapp-name &quot;$app&quot; --hostname &quot;$custom_host&quot;
+</code></pre>
+</li>
+<li>
+<p>Issue a free managed certificate with a recognizable resource name. The command can take several minutes. Read the thumbprint after issuance and add an SNI binding for the exact hostname. The web app already enforces HTTPS through Bicep. You can also use <strong>App Service › Custom domains › Add binding › Create App Service Managed Certificate › SNI SSL</strong>. <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate">Issue a managed certificate</a> · <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-bindings">Bind a custom domain</a></p>
+<pre><code class="language-bash">cert_name=&quot;${app}-custom-tls&quot;
+az webapp config ssl create -g &quot;$group&quot; -n &quot;$app&quot; \
+  --hostname &quot;$custom_host&quot; --certificate-name &quot;$cert_name&quot;
+thumbprint=$(az webapp config ssl list -g &quot;$group&quot; \
+  --query &quot;[?name=='$cert_name'].thumbprint | [0]&quot; -o tsv)
+test -n &quot;$thumbprint&quot; &amp;&amp; az webapp config ssl bind -g &quot;$group&quot; -n &quot;$app&quot; \
+  --hostname &quot;$custom_host&quot; --certificate-thumbprint &quot;$thumbprint&quot; --ssl-type SNI
+</code></pre>
+</li>
+<li>
+<p>In the app registration's <strong>Authentication › Web</strong> settings, add <code>https://auth.example.org/signin-oidc</code> and <code>https://auth.example.org/signout-callback-oidc</code> using your real custom host. Set the canonical origin using the Bicep parameter below. Carry forward any optional settings you already enabled (including <code>phishingResistantContext</code> and <code>activationUrl</code>) every time you redeploy the template.</p>
+<pre><code class="language-bash">az deployment group create --name authguidance --resource-group &quot;$group&quot; \
+  --template-file azure/main.bicep \
+  --parameters appName=&quot;$app&quot; appClientId=&quot;$client_id&quot; publicHost=&quot;$custom_host&quot;
+curl -fsS &quot;https://$custom_host/api/config&quot;
+curl -sSI &quot;http://$custom_host/&quot;
+</code></pre>
+</li>
+<li>
+<p>Expect a successful HTTPS response with a trusted certificate and an HTTP redirect to HTTPS. Visit the checker using the custom hostname in a fresh browser session. Complete sign-in and sign-out, watching for the same hostname on the callbacks. Direct users to this canonical address. Retire the old hostname's callback URLs after the transition.</p>
+</li>
+</ol>
+<p>App Service maintains the binding through renewal. Keep the public CNAME direct and the domain binding in place. Retain the ownership-verification TXT record. Check your DNS CAA policy if issuance fails. Azure's current documentation identifies DigiCert as the issuer. This certificate covers a single hostname up to 64 characters. Wildcards and private DNS zones are unsupported. For a zone apex, follow the separate A-record instructions in Microsoft's guide. <a href="https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate">Managed certificate prerequisites</a></p>
+</div></section>
+<section class="guide-section" id="edge"><div class="guide-copy"><h2>Put Front Door in front of the origin</h2>
+<p>Use the <a href="front-door.html">Front Door Standard and Premium guide</a> for the architecture and cutover sequence. The App Service template accepts the following settings.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable reference table"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>publicHost</code></td>
+<td>Sets the canonical external hostname used for callback URLs. App Service still accepts its default origin host header.</td>
+</tr>
+<tr>
+<td><code>frontDoorProfileId</code></td>
+<td>Uses the Front Door <strong>profile GUID</strong> (the <code>frontDoorId</code> property). The public app endpoint allows the <code>AzureFrontDoor.Backend</code> service tag only in combination with the matching <code>x-azure-fdid</code> header. Unmatched public requests are denied.</td>
+</tr>
+<tr>
+<td><code>publishRunnerCidr</code></td>
+<td>Limits SCM access to a deployment runner's static public egress CIDR. The SCM endpoint has independent access rules and continues to require authenticated publishing. Set this before restricting public SCM access so future releases have a tested path.</td>
+</tr>
+<tr>
+<td><code>disablePublicOrigin</code></td>
+<td>Set to <code>true</code> after the Premium origin's Private Link connection is approved and tested. This also cuts off public SCM access. Establish a separate App Service private endpoint reachable by the deployment runner, with private DNS records for both the app and SCM. The Front Door managed private endpoint belongs to Front Door's network.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keep a parameter file for each installation with <strong>all</strong> selected topology, hostname and policy values. Supply that file on each subsequent infrastructure deployment. Omitting earlier restrictions applies their defaults. <a href="https://learn.microsoft.com/en-us/azure/app-service/app-service-ip-restrictions">App Service origin and SCM restrictions</a> · <a href="https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint">App Service private endpoints and SCM DNS</a></p>
+</div></section>
+<section class="guide-section" id="operations"><div class="guide-copy"><h2>Operate and troubleshoot</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable reference table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App startup fails</td>
+<td>Confirm the selected Linux runtime is .NET 10, the ZIP has the DLL at the root and <code>public/assets/</code> exists. Inspect App Service <strong>Deployment Center › Logs</strong> and <strong>Log stream</strong>.</td>
+</tr>
+<tr>
+<td>Redirect URI mismatch</td>
+<td>Compare the HTTPS origin and callback path in <strong>Authentication › Web</strong> to the deployment hostname. For a custom domain, check the certificate binding, the <code>publicHost</code> Bicep parameter and both registered callback URLs.</td>
+</tr>
+<tr>
+<td>Token exchange fails</td>
+<td>Confirm the identity remains attached to the web app. Check the tenant, federated subject, audience and app client ID. Retry after federation changes propagate.</td>
+</tr>
+<tr>
+<td>Sign-in succeeds but inventory is unavailable</td>
+<td>Check delegated Graph permission, consent, outbound Graph connectivity and whether the pilot user's session was interrupted by a restart. Sign out and sign in again.</td>
+</tr>
+<tr>
+<td>Checker cannot confirm a session</td>
+<td>Compare the configured context ID, the published context, policy scope and the user's Entra sign-in log. A registered credential alone cannot confirm how the user signed in.</td>
+</tr>
+<tr>
+<td>Deployment fails with 401/403</td>
+<td>Check the selected subscription and CLI identity's permissions to publish this App Service. Use a current Azure CLI.</td>
+</tr>
+<tr>
+<td>Users must sign in after a release</td>
+<td>Expected for a single-instance process with ephemeral session keys and an in-memory token cache.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keep at least one previous build ZIP. To roll back application code, run the step 4 deployment command with the previous ZIP and repeat step 5. Review the dependency lock file, runtime support status and Conditional Access policy coverage before an upgrade. Limit production diagnostics to what you need, and keep tokens, authorization headers and authentication records out of logs.</p>
+</div></section>
+<section class="guide-section" id="handoff"><div class="guide-copy"><h2>Handoff for a personal frank.cloud pilot</h2>
+<p>Use a separate deployment workstation or CI runner for the future personal-tenant test. Transfer the source ZIP through your normal release channel, record its SHA-256 digest, and verify the digest after transfer. Extract it on that host and build the deployment ZIP there with <code>bash azure/package.sh</code>. Keep that exact build for the pilot and a previous working release for rollback.</p>
+<ul>
+<li>Authenticate to the <strong>personal</strong> tenant on the target host with <code>az login --tenant '&lt;personal tenant ID&gt;'</code>. Select the intended subscription, then check its subscription ID and tenant ID with <code>az account show --query '{subscription:id,tenant:tenantId}' -o table</code>. Stop if either points to a different directory.</li>
+<li>Use dedicated pilot resources and assign only the pilot group to the enterprise application. <code>auth-pilot.frank.cloud</code> is a proposed unused hostname. Check the name is free in the DNS zone and add records for that subdomain only. The existing apex and production site keep their current DNS records.</li>
+<li>Choose direct App Service or Front Door before creating DNS records. For direct hosting follow <strong>Serve a custom domain with Azure-managed HTTPS</strong>. For edge hosting follow the <a href="front-door.html">Front Door guide</a>. Use the actual deployment outputs for the CNAME target and verification value.</li>
+<li>Register the pilot hostname’s sign-in and signed-out callback URLs. From the target environment, verify HTTPS, anonymous 401 behavior, assigned-user sign-in, inventory, sign-out and the optional authentication-context check. Record the deployed build digest, policy outcome and hostname so the next operator can reproduce the pilot.</li>
+<li>To roll back, redeploy the previous build and repeat the same checks. When retiring this pilot, remove its DNS routing first, then its domain binding, dedicated resources and Entra registration. Review shared policies and group memberships before changing them.</li>
+</ul>
+</div></section>
+<section class="guide-section" id="cleanup"><div class="guide-copy"><h2>Retire the pilot</h2>
+<p>Review the resource group's contents in Azure. If the group is dedicated to this pilot, deleting it removes the app, its managed identity and the billable plan. Stopping only the app leaves the plan billable. In Entra, separately retire the dedicated registration and assignments, then review any dedicated context and policy with their owner. Keep policies or contexts used by another application.</p>
+</div></section></div></div>
+  </main>
+  <footer class="site-foot"><div class="wrap foot-inner"><a class="wordmark" href="index.html">frank<span>.</span>cloud</a><span>Authentication field guide</span><a href="https://frank.cloud/">Visit frank.cloud</a></div></footer>
+</body>
+</html>

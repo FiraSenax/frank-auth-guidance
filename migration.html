@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A practical rollout playbook for migrating people and applications to phishing-resistant authentication in Microsoft Entra ID.">
+  <title>Migration playbook · Authguidance · frank.cloud</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/guides.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-head"><div class="wrap mast">
+    <a class="wordmark" href="index.html">frank<span>.</span>cloud</a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="migration.html" aria-current="page">Migration playbook</a>
+      <a href="guides.html">Setup guides</a>
+      <a href="checker.html">Sign-in checker</a>
+      <a href="azure.html">Run on Azure</a>
+    </nav>
+  </div></header>
+  <main class="wrap guide-shell" id="main">
+    <header class="guide-title">
+      <p class="kicker ruled">Migration playbook</p>
+      <h1>Move your team to<br><span class="guide-accent">phishing-resistant sign-in.</span></h1>
+      <p>Give each group a credential they can use, a way to recover it and a chance to test their daily work before you change what access requires.</p>
+    </header>
+    <div class="guide-layout">
+      <nav class="guide-nav" aria-label="On this page">
+        <h2>On this page</h2>
+        <a href="#discover">Map the rollout</a>
+        <a href="#prepare">Prepare sign-in and recovery</a>
+        <a href="#pilot">Pilot with real workflows</a>
+        <a href="#enforce">Enable one wave</a>
+        <a href="#operate">Run and recover</a>
+      </nav>
+      <div class="guide-articles">
+        <section class="guide-section" id="discover" aria-labelledby="discover-title"><div class="guide-copy">
+          <p class="kicker">Discovery</p><h2 id="discover-title">Map who signs in, where and how.</h2>
+          <p>Have the identity lead and application owners review a representative window of Entra sign-in logs. Include contractors, privileged roles, shared workstations, mobile apps and infrequent tasks such as payroll close. Ask owners about apps missing from the logs.</p>
+          <ol>
+            <li><strong>Define the denominator.</strong> List the named people and target apps for each wave. Record the platforms, browsers, permitted methods, business owner and critical workflow for each group. Track people who did not sign in during the observation window.</li>
+            <li><strong>Identify automation.</strong> Service principals and managed identities use application credentials and have their own sign-in logs. Give them a workload-identity owner. Find scheduled jobs that still sign in through user accounts and plan their migration before enforcing an interactive requirement on those accounts.</li>
+            <li><strong>Capture the baseline.</strong> For each group, count people with a supported registration, people with an observed strong sign-in and people who need assistance. Record overlapping Conditional Access (CA) policies, existing exclusions and current sign-in failures.</li>
+          </ol>
+          <p><strong>Example cohort.</strong> Finance has 40 named staff. Most use Windows Hello on laptops. Four share workstations and need portable keys. The payroll export runs as a user account and has a separate owner and conversion date.</p>
+          <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication">Microsoft's phishing-resistant deployment plan</a>
+          <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/workload-identity">Conditional Access for workload identities</a>
+        </div></section>
+
+        <section class="guide-section" id="prepare" aria-labelledby="prepare-title"><div class="guide-copy">
+          <p class="kicker">Preparation</p><h2 id="prepare-title">Give every pilot user a way in and a way back.</h2>
+          <ol>
+            <li><strong>Choose methods.</strong> Check the Entra authentication methods policy, supported clients and any passkey profile restrictions for this group. Match the user's work to Windows Hello for Business, Secure Enclave Platform SSO, an Authenticator passkey or an approved FIDO2 key. Test a backup that will still be available after loss of the primary device.</li>
+            <li><strong>Protect administrators.</strong> Pilot ordinary privileged accounts with spare credentials. Before enforcement, test at least two cloud-only emergency Global Administrator accounts, independent of everyday sign-in dependencies. Exclude them from blocking or restrictive policies as prescribed for emergency access, store credentials separately and alert on every use.</li>
+            <li><strong>Rehearse recovery.</strong> Have support verify a caller's identity through an approved process. Where permitted, authorized staff can issue a short-lived, single-use Temporary Access Pass (TAP) through a trusted channel. Test the registration policy with a new account and with a user who has lost their method. Keep TAP in the bootstrap path and require phishing-resistant MFA for the target business app.</li>
+            <li><strong>Decide what the helper can read.</strong> The hosted checker can request delegated <code>UserAuthenticationMethod.Read</code> for a person's own inventory. Obtain the consent your tenant requires or run the session-only checker. Tell participants which data the app uses and where to get help.</li>
+          </ol>
+          <a class="source" href="guides.html">Open the four method setup guides</a>
+          <a class="source" href="guides.html#backup">Test a backup method</a>
+          <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access">Emergency access account design and testing</a>
+          <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strength-how-it-works">Authentication strengths for registration and recovery</a>
+          <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/howto-authentication-temporary-access-pass">Issuing a Temporary Access Pass</a>
+        </div></section>
+
+        <section class="guide-section" id="pilot" aria-labelledby="pilot-title"><div class="guide-copy">
+          <p class="kicker">Pilot</p><h2 id="pilot-title">Use real work to find the gaps.</h2>
+          <ol>
+            <li><strong>Model the policy.</strong> Target the pilot group and planned resources with a CA policy requiring the built-in <strong>Phishing-resistant MFA</strong> authentication strength. Start in <strong>Report-only</strong>. Verify license coverage, group membership and exclusions. In sign-in logs, review the named policy's report-only result. An interaction-required result predicts a challenge. Only an enabled policy demonstrates the actual prompt and outcome.</li>
+            <li><strong>Try an enforced check.</strong> For the live checker, configure a dedicated authentication context and an enabled CA policy requiring that strength for every participant who can use the check. Using a test account, exercise both an ordinary MFA session and a qualifying credential. Review the matching policy and user sign-in in Entra before interpreting the result. Single sign-on may reuse an earlier authentication.</li>
+            <li><strong>Exercise the business app.</strong> Include a shift worker, a mobile user and a privileged user where applicable. Ask each participant to complete their real workflow on each required platform. Record the app, client, time, policy outcome, blocker and owner. A successful checker session covers the checker's context. Test the target app under its own policy.</li>
+          </ol>
+          <p>Use Authentication Methods Activity for registration coverage. Validate the sign-in method or previously satisfied claim under <strong>Authentication Details</strong> and the exact policy under <strong>Conditional Access</strong>. Mark incomplete and out-of-scope events separately. Registration counts alone cannot establish that a workflow succeeded.</p>
+          <a class="source" href="checker.html">Open the personal sign-in checker</a>
+          <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-insights-reporting">Read report-only results in the Conditional Access workbook</a>
+          <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-reporting">Interpret authentication details for a sign-in</a>
+        </div></section>
+
+        <section class="guide-section" id="enforce" aria-labelledby="enforce-title"><div class="guide-copy">
+          <p class="kicker">Enforcement</p><h2 id="enforce-title">Enable one wave, observe it, then expand.</h2>
+          <p>Have the identity lead, service desk and business owner agree on the measurement window, thresholds and rollback authority in advance. These sample thresholds illustrate a team's rollout decision. Adapt them to your population, risk and business cycle.</p>
+          <ol>
+            <li><strong>Enter the wave.</strong> For an initial 20 volunteers, require 20 tested primary sign-ins, 20 tested recovery paths, two successful emergency-access tests and zero unresolved critical workflow failures. Hold anyone outside that evidence set for follow-up.</li>
+            <li><strong>Enable enforcement.</strong> Save the previous policy settings and assignments in the change record. Notify the pilot, publish the support contact and switch the scoped target-app policy to <strong>On</strong>. Confirm both the expected qualifying sign-in and expected challenge or denial with authorized test accounts. Keep other policies in force.</li>
+            <li><strong>Expand on evidence.</strong> For example, observe five working days across all relevant shifts. Proceed only if at least 98% of unique active wave users completed a target-app sign-in under the enabled policy, every critical workflow passed, and no lockout remains unresolved. Count each person once. Report unobserved members and exceptions alongside the percentage. In a 20-person active wave, one unsuccessful person puts the group below 98%.</li>
+            <li><strong>Repeat by cohort.</strong> Add the next named group only after its owner confirms enrollment, coverage and support capacity. Give each exception an owner, narrow scope, alternative protection and expiry date. Re-test the exception before bringing the account into scope.</li>
+          </ol>
+        </div></section>
+
+        <section class="guide-section" id="operate" aria-labelledby="operate-title"><div class="guide-copy">
+          <p class="kicker">Operations</p><h2 id="operate-title">Make recovery and rollback routine.</h2>
+          <p><strong>If the wave fails its gate, pause expansion.</strong> For an unexplained privileged lockout or a blocked critical workflow, the change owner restores the last working assignment or returns the new wave policy to Report-only using the approved rollback path. Verify restored access and the baseline controls on the affected app. Record the incident, repair the cause and repeat the pilot test before resuming.</p>
+          <p><strong>After rollout,</strong> check policy failures and support cases by cohort. Review expiring exceptions and enrollment for new starters, replacement phones and lost keys. Compare registered users with active users who met the enabled policy. Allow for reporting delay and prior-session claims. Test emergency access at least every 90 days and after material policy changes.</p>
+          <p>The sign-in checker helps a person investigate one session. Tenant-wide decisions belong with the change owner, using Entra policy assignments, sign-in logs, registration reports and the application's business test results.</p>
+          <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/howto-authentication-methods-activity">Registration, usage and reporting limitations</a>
+          <a class="source" href="azure.html">Run the helper in your own Azure environment</a>
+        </div></section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-foot"><div class="wrap foot-inner">
+    <a class="wordmark" href="index.html">frank<span>.</span>cloud</a>
+    <span>Authentication migration playbook</span>
+    <a href="#main">Back to top</a>
+  </div></footer>
+</body>
+</html>
