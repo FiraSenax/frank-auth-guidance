@@ -78,3 +78,7 @@ The [visual guide](docs/visuals/README.md) includes an individual image for each
 ## Rollout rehearsal edition
 
 The seven original images in [the rollout collection](assets/rollout) illustrate the Windows policy, Mac migration, existing Authenticator account, hands-on key test and sync-provider recovery chain. The cover and alternate workplace image are included. [Image generation prompts](docs/visuals/ROLLOUT-PROMPTS.md).
+
+## Microsoft architecture diagrams
+
+The service symbols in the six [architecture views](https://frank-authguidance.azurewebsites.net/assets/visuals/architecture-en.html) come from Microsoft's Azure and Entra architecture collections. Microsoft retains the rights to its symbols. The diagram layout, connections and descriptions were authored for frank.cloud. [Original files and source manifest](tools/architecture-icons/) · [Icon terms](tools/architecture-icons/NOTICE.md).
