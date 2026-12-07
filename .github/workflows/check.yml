@@ -13,6 +13,7 @@ jobs:
       - run: dotnet restore server --locked-mode
       - run: dotnet run --project server --no-restore -- --self-test
       - run: pwsh -NoProfile -File tests/Pair.Tests.ps1
-      - run: for f in assets/*.js tests/*.cjs; do node --check "$f"; done
+      - run: for f in assets/*.js assets/visuals/*.js tests/*.cjs; do node --check "$f"; done
       - run: bash azure/package.sh
-      - run: python3 tests/visuals.py build/auth-guidance-app.zip
+      - run: bash tools/package-static.sh
+      - run: python3 tests/visuals.py build/auth-guidance-app.zip build/authguidance-static.zip

@@ -27,9 +27,25 @@ if(new URL(base).hostname!=='127.0.0.1')throw Error('Use an isolated local previ
    assert.match(await page.locator('.pra').nth(1).innerText(), /Hello for Business/);
    assert.match(await page.locator('.pra .fit').nth(1).innerText(),lang==='de'?/keinem freigegebenen/:/Outside/);
    assert.match(await page.locator('.pra .fit').nth(2).innerText(),lang==='de'?/ungeklärt/:/unverified/);
+   await open('/checker.html?example&scenario=phone-signin&lang='+lang);
+   assert.equal(await page.locator('#inventory .pra').count(),0);
+   await page.locator('#rehearsal-step a').first().click();
+   assert.equal(await page.locator('#scenario').inputValue(),'phone-enrolled');
+   assert.equal(await page.locator('#inventory .pra').count(),1);
+   assert.match(await text('#inventory .pra'),/passkey/i);
    await page.locator('#scenario').selectOption('missing');assert.equal(await page.locator('.method-result').count(),0);
  }
  assert.equal(inventoryCalls,0);
+ await open('/compare.html?review=fips#critical');
+ const evidence=page.locator('#review-fields select');
+ await evidence.first().waitFor();
+ assert.equal(await evidence.count(),8);
+ assert.match(await text('#critical output'),/Evidence pending/);
+ await page.locator('#review-fields [name=mode]').selectOption('gap');
+ assert.match(await text('#critical output'),/Readiness blocked/);
+ await page.locator('#review-profile').selectOption('workforce');
+ assert.equal(await evidence.count(),2);
+ assert.match(await text('#critical output'),/Evidence pending/);
  await open('/compare.html#profiles');
  const box=page.locator('#options-list input'),out=page.locator('#export-profile');
  await box.first().waitFor();await box.first().uncheck();

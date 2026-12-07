@@ -6,7 +6,7 @@ from html import escape as E
 root=Path(__file__).resolve().parents[1]
 folder=root/'assets/visuals'
 items=json.loads((folder/'catalog.json').read_text())
-package='https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-visuals.zip'
+package='https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-visuals.zip'
 for lang in ('de','en'):
     de=lang=='de'
     pick=lambda en,ge:ge if de else en
@@ -17,11 +17,11 @@ for lang in ('de','en'):
     arch=pick('Pilot architecture','Pilotarchitektur')
     more=pick('Other methods and recovery','Weitere Methoden und Wiederherstellung')
     nav=f'<a href="#methods">{images}</a><a href="#architecture">{arch}</a><a href="#more">{more}</a>'
-    html=f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>{hero} · frank.cloud</title><link rel="icon" href="../mark.svg"><link rel="stylesheet" href="gallery.css"></head><body>
+    html=f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>{hero} · frank.cloud</title><link rel="icon" href="../mark.svg"><link rel="stylesheet" href="gallery.css"></head><body>
 <a class="skip" href="#main">{pick('Skip to content','Zum Inhalt')}</a><header><div class="wrap mast"><div class="tagline"><a class="brand" href="../../index.html">frank<i>.</i>cloud</a><span>Authguidance</span></div><nav class="links" aria-label="{pick('Navigation','Navigation')}"><a href="{check}">Checker</a><a href="../../azure.html">Azure</a><a class="lang" href="{alturl}" lang="{pick('de','en')}">{altlang}</a></nav></div></header>
 <main id="main" class="wrap"><section class="hero"><div class="hero-copy"><p class="kicker">Microsoft Entra ID  /  Authguidance</p><h1>{hero}</h1><p class="lead">{pick('See how four phishing-resistant methods work, then follow a sign-in through Entra and the two Azure web apps.','Vier phishingresistente Anmeldewege im Bild. Verfolge anschließend, wie Entra und die beiden Azure-Web-Apps eine Anmeldung verarbeiten.')}</p><div class="actions"><a class="cta" href="{package}">{pick('Download the image pack','Bildpaket herunterladen')} ↓</a><a class="link-light" href="#architecture">{arch} ↓</a></div></div><div class="hero-art"><img src="../architecture/azure-studio.webp" alt="{pick('Concept model of two workloads on one shared base.','Konzeptmodell zweier Anwendungen auf einer gemeinsamen Basis.')}" fetchpriority="high"></div></section>
 <nav class="local" aria-label="{pick('On this page','Auf dieser Seite')}">{nav}</nav><section id="methods" class="section"><p class="kicker">01 / Microsoft Entra ID</p><h2>{images}</h2><p class="intro">{pick('Each sheet explains local verification, the credential and eligibility for the live pilot or the example restricted to approved hardware models.','Jede Tafel erklärt die lokale Freigabe, den Schlüssel und die Eignung für den Live-Piloten oder das Beispiel mit freigegebenen Hardwaremodellen.')}</p><div class="method-grid">"""
-    compact='https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-methods.zip'
+    compact='https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-methods.zip'
     sheetitems=[(m['id'],m['title'][lang],m['caption'][lang],f'../method-cards/{m["id"]}-{lang}',880) for m in items[:4]]
     sheetitems.append(('overview',pick('Four sign-in methods','Vier Anmeldemethoden'),pick('Windows Hello for Business, macOS Platform SSO with Secure Enclave, a mobile Authenticator passkey and a FIDO2 security key.','Windows Hello for Business, macOS Platform SSO mit Secure Enclave, mobiler Authenticator-Passkey und FIDO2-Sicherheitsschlüssel.'),f'four-methods-{lang}',1024))
     for k,title,caption,asset,height in sheetitems:
@@ -29,7 +29,7 @@ for lang in ('de','en'):
         other='en' if de else 'de'
         home='de.html' if de else 'index.html'
         dl=pick('Download image','Bild herunterladen')
-        content=f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>{E(title)} · frank.cloud</title><link rel="icon" href="../mark.svg"><link rel="stylesheet" href="gallery.css"></head><body><header><div class="wrap mast"><div class="tagline"><a class="brand" href="../../index.html">frank<i>.</i>cloud</a><span>Authguidance</span></div><nav class="links"><a href="{home}#methods">{pick('Gallery','Galerie')}</a><a href="sheet-{k}-{other}.html" lang="{other}">{altlang}</a></nav></div></header><main class="wrap sheet-view"><p class="kicker">{images}</p><h1>{E(title)}</h1><p>{E(caption)}</p><figure><img src="{asset}.webp" width="1440" height="{height}" alt="{E(title+' · '+caption)}"></figure><p class="actions"><a href="{asset}.webp" download>{dl} (WebP) ↓</a><a href="{asset}.svg" download>SVG ↓</a><a href="{compact}">{pick('All four sheets','Alle vier Tafeln')} (ZIP) ↓</a></p></main></body></html>\n'''
+        content=f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>{E(title)} · frank.cloud</title><link rel="icon" href="../mark.svg"><link rel="stylesheet" href="gallery.css"></head><body><header><div class="wrap mast"><div class="tagline"><a class="brand" href="../../index.html">frank<i>.</i>cloud</a><span>Authguidance</span></div><nav class="links"><a href="{home}#methods">{pick('Gallery','Galerie')}</a><a href="sheet-{k}-{other}.html" lang="{other}">{altlang}</a></nav></div></header><main class="wrap sheet-view"><p class="kicker">{images}</p><h1>{E(title)}</h1><p>{E(caption)}</p><figure><img src="{asset}.webp" width="1440" height="{height}" alt="{E(title+' · '+caption)}"></figure><p class="actions"><a href="{asset}.webp" download>{dl} (WebP) ↓</a><a href="{asset}.svg" download>SVG ↓</a><a href="{compact}">{pick('All four sheets','Alle vier Tafeln')} (ZIP) ↓</a></p></main></body></html>\n'''
         dst.write_text(content)
     jump=f'<p class="actions"><a href="{compact}">{pick("Download just these four methods","Nur diese vier Methoden herunterladen")} ↓</a><a href="sheet-overview-{lang}.html">{pick("Open the overview","Übersicht öffnen")} ↗</a><a href="four-methods-{lang}.svg" download>{pick("Overview SVG","Übersicht als SVG")} ↓</a></p>'
     html=html.replace('<div class="method-grid">',jump+'<div class="method-grid">')
@@ -48,4 +48,17 @@ for lang in ('de','en'):
         html+=f'<article class="other"><img loading="lazy" width="77" height="77" src="{pic}" alt="{E(m["alt"][lang])}"><div class="copy"><small class="meta">{group}</small><h3>{title}</h3><p>{E(m["caption"][lang])}</p><a download href="{pic}">{pick("Download photo","Foto herunterladen")} ↓</a></div></article>'
     note=pick('AI-generated illustrative images. Device shapes and screens are examples. No personal sign-in data is shown.','KI-generierte Symbolbilder. Geräte und Anzeigen sind exemplarisch. Es werden keine persönlichen Anmeldedaten gezeigt.')
     html+=f'</div><p class="fine">{note}</p></section></main><footer><div class="wrap foot"><span>frank.cloud  /  Authguidance</span><div class="links"><a href="{package}">ZIP ↓</a><a href="https://github.com/FiraSenax/frank-auth-guidance/blob/main/docs/visuals/README.md">{pick("Image credits and sources","Bildnachweise und Quellen")}</a></div></div></footer></body></html>\n'
+    editions = [
+        ('touch.webp',pick('Original USB edition','Original vom USB-Stick'),pick('First editorial key photograph.','Erstes redaktionelles Schlüsselmotiv.')),
+        ('key-study.webp',pick('Glass studio series','Studio mit Glas'),pick('Hardware study on illuminated glass.','Hardwarestudie auf beleuchtetem Glas.')),
+        ('prism-key.webp',pick('Prism series','Prisma-Serie'),pick('Security key and coloured light trails.','Sicherheitsschlüssel mit farbigen Lichtspuren.')),
+        ('methods/key.webp',pick('Method photography','Methodenfotografie'),pick('One photograph for each method family.','Ein Foto je Methodenfamilie.')),
+        ('rollout/cover.webp',pick('Rollout rehearsal','Rollout-Probe'),pick('A laptop, phone and key on a graphite desk.','Laptop, Telefon und Schlüssel auf einem dunklen Tisch.')),
+        ('rollout/workplace.webp',pick('Workplace cover','Titelmotiv am Arbeitsplatz'),pick('The same decision at an employee’s desk.','Die Anmeldung aus Sicht einer Mitarbeiterin.'))
+    ]
+    edition_html=f'<section class="section" id="editions"><h2>{pick("Image editions","Bildserien")}</h2><p class="intro">{pick("Use these editions of the frank.cloud artwork for your own guide. The rollout pack includes all seven new original illustrations.","Diese Versionen der frank.cloud-Motive kannst du für deinen eigenen Guide verwenden. Das Rollout-Paket enthält alle sieben neuen Originalbilder.")}</p><div class="edition-grid">'
+    for asset,title,desc in editions:
+        edition_html+=f'<figure><img src="../{asset}" width="1536" height="1024" loading="lazy" alt="{E(desc)}"><figcaption><strong>{E(title)}</strong> · <a href="../{asset}" download>WebP ↓</a></figcaption></figure>'
+    edition_html+='</div><p><a href="https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-rollout-images.zip">'+pick('Download the seven rollout illustrations','Sieben Rollout-Motive herunterladen')+' ↓</a></p></section>'
+    html=html.replace('</main>',edition_html+'</main>').replace('</nav><section id="methods"',f'<a href="#editions">{pick("Image editions","Bildserien")}</a></nav><section id="methods"')
     (folder/('de.html' if de else 'index.html')).write_text(html)

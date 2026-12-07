@@ -1,6 +1,6 @@
 # Images and architecture diagrams
 
-[Open the gallery in English](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html) · [Deutsche Bildergalerie](https://frank-authguidance.azurewebsites.net/assets/visuals/de.html) · [Download the complete image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-visuals.zip)
+[Open the gallery in English](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html) · [Deutsche Bildergalerie](https://frank-authguidance.azurewebsites.net/assets/visuals/de.html) · [Download the complete image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-visuals.zip)
 
 ## Four illustrated setup guides
 
@@ -42,4 +42,9 @@ python3 tools/build-visual-gallery.py
 
 [Generation prompts for every new photograph](PROMPTS.md) · [MIT License](../../LICENSE)
 
-To create the large PNG exports, use `node tools/render-visuals.cjs <render-directory>` with Playwright, Chrome and the WebP encoder (`cwebp`) installed. To rebuild both image packs, extract the `originals/` directory from the complete release, run `bash azure/package.sh`, then use `python3 tools/package-visuals.py <originals-directory> <render-directory> build/auth-guidance-app.zip <output-directory>`. The smaller [four-method pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-methods.zip) is convenient for presentations. Each ZIP includes a SHA-256 manifest.
+To create the large PNG exports, use `node tools/render-visuals.cjs <render-directory>` with Playwright, Chrome and the WebP encoder (`cwebp`) installed. To rebuild the three image packs, extract the `originals/` directory from the complete release, run `bash azure/package.sh`, then use `python3 tools/package-visuals.py <originals-directory> <render-directory> build/auth-guidance-app.zip <output-directory>`. The full pack includes the new photographs in `originals/rollout/`. If you keep those seven PNGs elsewhere, add `--rollout-originals <directory>`. The smaller [four-method pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-methods.zip) is convenient for presentations. Each ZIP includes a SHA-256 manifest.
+
+
+## Rollout photography and previous editions
+
+The gallery retains the original USB, glass studio, prism and method editions. Seven additional images illustrate the rollout rehearsal and the vault recovery chain. [Originals and optimized images](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-rollout-images.zip) · [Prompts](ROLLOUT-PROMPTS.md).

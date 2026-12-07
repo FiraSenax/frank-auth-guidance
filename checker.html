@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="Read authentication evidence and see which methods an account has registered.">
   <title>Sign-in checker · frank.cloud</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
@@ -31,15 +31,24 @@
         <div id="offline-intro" hidden><h2>Explore a sample result</h2><p>Choose an example to see how the advisor reads session evidence. The examples run entirely in your browser.</p></div>
         <div id="live-controls" hidden></div>
         <div id="sample-controls" hidden><label for="scenario">Example sign-in</label>
-          <select id="scenario"><option value="key">Passkey and push in the same app</option><option value="hardware">Approved FIDO2 keys only</option><option value="push">MFA with an unspecified method</option><option value="missing">Method inventory unavailable</option></select>
+          <select id="scenario">
+            <option value="key">Passkey and push in the same app</option><option value="hardware">Approved FIDO2 keys only</option><option value="push">MFA with an unspecified method</option><option value="missing">Method inventory unavailable</option>
+            <option value="hello-policy">Windows after the Hello policy</option>
+            <option value="mac-migration">Mac before the Secure Enclave migration</option>
+            <option value="mac-enrolled">Mac after re-registration</option>
+            <option value="phone-signin">Authenticator with Phone Sign-in only</option>
+            <option value="phone-enrolled">The same phone after passkey enrollment</option>
+            <option value="try-key">Try an existing security key</option>
+          </select>
         </div>
         <noscript><p>Enable JavaScript to switch examples or connect to a configured advisor.</p></noscript>
         <div id="result" hidden aria-live="polite">
           <h3>Session evidence</h3><p id="evidence">The example sign-in satisfied a policy requiring phishing-resistant MFA.</p>
           <h3 id="inventory-label">Registered credentials</h3><div id="inventory"><ul class="inventory"><li><strong>FIDO2 security key</strong><span>1 registration</span></li><li><strong>Password</strong><span>1 registration</span></li></ul></div>
+          <section id="rehearsal-step" hidden></section>
         </div>
       </div>
-      <aside class="check-aside"><img src="assets/prism-proof.webp" width="1536" height="1024" alt="A security key connected to a laptop."><p class="kicker">Reading the result</p><h2>What does PRA mean?</h2>
+      <aside class="check-aside"><img src="assets/rollout/rehearsal.webp" width="1536" height="1024" alt="A security key connected to a laptop."><p class="kicker">Reading the result</p><h2>What does PRA mean?</h2>
         <h3>Phishing-resistant authentication</h3><p>For a passkey, the browser checks the domain. Your credential signs a request for the genuine service. An imitation domain cannot use it to sign you in.</p>
         <h3>Does the method fit your target?</h3><p>Windows Hello for Business resists phishing. If app B requires a specific FIDO2 key model, bring an approved key. The sign-in tests access.</p>
         <h3>What can app A read?</h3><p>Microsoft Graph returns supported registrations for your own account through delegated UserAuthenticationMethod.Read. The inventory does not identify the method used for this session. MFA certificates are outside its reliable coverage.</p>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="Set up and test Windows Hello for Business, macOS Platform SSO, an Authenticator passkey or a FIDO2 security key for your work or school account.">
   <title>Setup guides · Auth Guidance · frank.cloud</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
@@ -32,6 +32,7 @@
         <a data-method="mac" href="#mac">Mac Platform SSO</a>
         <a data-method="phone" href="#phone">Phone passkey</a>
         <a data-method="key" href="#key">Security key</a>
+        <a href="#sync">Synced passkeys</a>
         <a href="#backup">Backup &amp; recovery</a>
       </nav>
       <div class="guide-articles">
@@ -49,6 +50,8 @@
               <summary>I already use a PIN on another PC</summary>
               <p>Each PC has its own Hello credential. Set up Hello for your work account on the PC you want to use. If setup is unavailable, ask IT whether Hello for Business is enabled for your account.</p>
             </details>
+            <p>On managed PCs, enable Windows Hello for Business for the rollout group through Intune account protection or Group Policy. The tenant-wide enrollment setting applies during enrollment. For PCs already enrolled, target the group with a configuration policy. The person completes provisioning on each device. Entra evaluates access to the cloud application separately.</p>
+            <a class="source" href="https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/configure">Microsoft · Configure Windows Hello for Business ↗</a>
             <a class="source" href="assets/visuals/sheet-windows-en.html">Open the illustrated method sheet ↗</a>
             <a class="source" href="https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/deploy/prepare-users">Microsoft's Windows Hello enrollment guide</a>
           </div>
@@ -68,6 +71,8 @@
               <summary>Which Platform SSO method do I have?</summary>
               <p>Check with your Mac administrator if you are unsure. Browser passkey use in this guide requires the Secure Enclave profile. Platform SSO also offers password and smart-card profiles with different sign-in experiences.</p>
             </details>
+            <p>If the existing Platform SSO profile uses Password, the Mac can give its user a familiar sign-in experience while the account still needs a device-bound credential. Assign the Secure Enclave authentication method to the pilot group. Changing this method triggers re-registration. Let the user finish on the Mac and test the resulting platform credential.</p>
+            <a class="source" href="https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/configure-platform-sso-macos">Microsoft · Platform SSO profiles and re-registration ↗</a>
             <a class="source" href="assets/visuals/sheet-mac-en.html">Open the illustrated method sheet ↗</a>
             <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/devices/device-join-microsoft-entra-company-portal?tabs=secure-enclave">Microsoft's Secure Enclave setup guide</a>
           </div>
@@ -87,6 +92,8 @@
               <summary>How can I tell a passkey from a push approval?</summary>
               <p>The sign-in screen asks you to use a passkey and your phone opens its passkey picker. A number-matching notification is a separate Authenticator method. Select the passkey option to test the credential you just added.</p>
             </details>
+            <p>An older work account can already use passwordless Phone Sign-in. Register a passkey for that same account in Authenticator or in Security info, then explicitly choose the passkey when a sign-in prompts for a method. The app registration alone leaves the Phone Sign-in mode and the presence of a separate passkey unresolved.</p>
+            <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-register-passkey-authenticator">Microsoft · Register an Authenticator passkey ↗</a>
             <a class="source" href="assets/visuals/sheet-phone-en.html">Open the illustrated method sheet ↗</a>
             <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-register-passkey-authenticator">Microsoft's Authenticator registration guide</a>
             <a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-sign-in-passkey-authenticator">Phone and cross-device sign-in instructions</a>
@@ -112,6 +119,16 @@
           </div>
         </section>
 
+        <section class="guide-section" id="sync">
+          <img class="guide-shot" src="assets/rollout/sync.webp" width="1536" height="1024" loading="lazy" alt="Two separate hardware keys beside a phone and laptop.">
+          <div class="guide-copy"><h2>Which account protects the synced passkeys?</h2>
+          <p>For a shopping account such as Amazon, a synced passkey gives you phishing-resistant sign-in from several devices. My preference for the account that admits new devices or recovers the vault is a device-bound FIDO2 security key. Register a second physical key, store it separately and test the recovery route, including the recovery mailbox.</p>
+          <p><strong>Bitwarden.</strong> Sync website passkeys across supported clients. The official self-hosted server gives you control of the service and responsibility for updates, encrypted backups and restore tests. Secure your vault account with a physical WebAuthn second factor. Keep the master passphrase and recovery code independently available. <a href="https://bitwarden.com/help/storing-passkeys/">Passkey support</a> · <a href="https://bitwarden.com/help/setup-two-step-login-fido/">Security-key setup</a></p>
+          <p><strong>KeePassXC.</strong> On desktops, use a connected database with KeePassXC-Browser and enable passkeys in the extension. You choose how to sync the encrypted KDBX file, for example with Syncthing or Nextcloud. Check passkey support in the mobile client you intend to use. The database unlock secret protects any copied file. KeePassXC also supports a hardware challenge-response factor for unlocking it. <a href="https://keepassxc.org/docs/KeePassXC_UserGuide">KeePassXC user guide</a></p>
+          <p><strong>KeePass 2 on Windows.</strong> KeePassPasskey is a separate plug-in that registers KeePass as a passkey provider on supported Windows 11 versions. <a href="https://keepasspasskey.github.io/">Plug-in and requirements</a></p>
+          <p><strong>Hosted alternatives.</strong> 1Password provides cross-browser extensions and supports security keys as a second factor. Google Password Manager syncs through your Google Account on Android and supported Chrome platforms. Apple Passwords syncs through iCloud Keychain, and a nearby iPhone can also approve a sign-in on another computer. Choose based on the devices you use daily, recovery and how you would move to another provider. <a href="https://support.1password.com/save-use-passkeys/">1Password</a> · <a href="https://developers.google.com/identity/passkeys/supported-environments">Google</a> · <a href="https://support.apple.com/guide/iphone/iphf538ea8d0/ios">Apple</a></p>
+          </div>
+        </section>
         <section class="guide-section" id="backup" aria-labelledby="backup-title">
           <div class="guide-copy">
             <p class="kicker">Backup &amp; recovery</p>

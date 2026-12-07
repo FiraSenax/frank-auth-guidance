@@ -11,6 +11,46 @@ const examples = {
   push:[hello, push, example("Phone verification","other","nonPra","outside")],
   hardware:[{...fido,credentials:[{model:"YubiKey 5 NFC"}]}, {...hello,fit:"outside"},{...fido,fit:"unknown"},push]
 };
+const password = example("Password", "other", "nonPra", "outside");
+const macCredential = example("macOS platform credential", "mac", "pra", "candidate");
+const rehearsalCases = {
+  "hello-policy": {
+    methods: [hello, password],
+    detail: t("This employee completed Hello provisioning on the Windows PC after IT assigned the policy.", "Nach Zuweisung der Richtlinie hat die Person Windows Hello auf ihrem PC eingerichtet."),
+    next: t("Sign in to app B from that PC. A Hello registration can satisfy the built-in phishing-resistant strength. A hardware-key-only policy would require an approved key.", "Öffne App B auf diesem PC. Hello kann die integrierte phishingresistente Stärke erfüllen. Eine Richtlinie nur für freigegebene Hardwareschlüssel verlangt einen passenden Schlüssel."),
+    guide: "windows"
+  },
+  "mac-migration": {
+    methods: [push, password],
+    detail: t("This fictional Mac uses password-based Platform SSO. The pilot account has an Authenticator registration and a password.", "Dieser Beispiel-Mac verwendet kennwortbasiertes Platform SSO. Das Konto hat eine Authenticator-Registrierung und ein Kennwort."),
+    next: t("Assign a Secure Enclave Platform SSO profile to the pilot Mac. Changing the authentication method triggers re-registration. Complete it on the Mac and reopen the method inventory.", "Weise dem Pilot-Mac ein Platform-SSO-Profil mit Secure Enclave zu. Der Methodenwechsel löst eine erneute Registrierung aus. Schließe sie am Mac ab und öffne den Methodenbestand erneut."),
+    pair: "mac-enrolled", pairLabel: t("See the registered Mac", "Eingerichteten Mac ansehen"), guide: "mac"
+  },
+  "mac-enrolled": {
+    methods: [macCredential, push, password],
+    detail: t("The same fictional account completed registration with the Secure Enclave profile on its Mac.", "Dasselbe Beispielkonto hat die Registrierung mit dem Secure-Enclave-Profil am Mac abgeschlossen."),
+    next: t("The inventory now includes the macOS platform credential. Try it from this Mac in app B, then match the sign-in event to the policy.", "Der Bestand enthält jetzt die macOS-Plattformanmeldedaten. Probiere sie am Mac in App B und gleiche das Anmeldeereignis mit der Richtlinie ab."),
+    pair: "mac-migration", pairLabel: t("See the earlier Mac profile", "Früheres Mac-Profil ansehen"), guide: "mac"
+  },
+  "phone-signin": {
+    methods: [push, password],
+    detail: t("This fictional user already uses passwordless Phone Sign-in. The app registration is visible. The user described the sign-in mode.", "Dieses Beispielkonto nutzt bereits kennwortloses Phone Sign-in. Die App-Registrierung ist sichtbar. Die Angabe zum Anmeldemodus stammt von der Person."),
+    next: t("Phone Sign-in can satisfy passwordless MFA. App B requires phishing-resistant MFA. With these registrations the user still needs an eligible method. Register a passkey for this work account in Authenticator and compare the inventory.", "Phone Sign-in kann kennwortlose MFA erfüllen. App B verlangt phishingresistente MFA. Für dieses Konto fehlt eine passende Registrierung. Richte in Authenticator einen Passkey für das Arbeitskonto ein und vergleiche den Bestand."),
+    pair: "phone-enrolled", pairLabel: t("See the same account after enrollment", "Dasselbe Konto nach der Einrichtung ansehen"), guide: "phone"
+  },
+  "phone-enrolled": {
+    methods: [pass, push, password],
+    detail: t("The same fictional user added a device-bound passkey in Authenticator. The earlier app registration is still present.", "Dasselbe Beispielkonto hat in Authenticator einen gerätegebundenen Passkey hinzugefügt. Die frühere App-Registrierung ist weiterhin vorhanden."),
+    next: t("Choose the passkey when app B offers a method picker. The added registration is a candidate. The applied policy and Authentication Details on B’s sign-in event show what happened.", "Wähle bei der Methodenauswahl von App B den Passkey. Die neue Registrierung kommt für den Test infrage. Die angewendete Richtlinie und die Authentifizierungsdetails des Ereignisses zeigen das Ergebnis."),
+    pair: "phone-signin", pairLabel: t("See the account before enrollment", "Konto vor der Einrichtung ansehen"), guide: "phone"
+  },
+  "try-key": {
+    methods: [fido, hello],
+    detail: t("This fictional user brought a security key and also uses Hello. Graph reports a generic FIDO2 registration and a Hello credential.", "Die Person im Beispiel hat einen Sicherheitsschlüssel dabei und nutzt auch Hello. Graph meldet eine allgemeine FIDO2-Registrierung und einen Hello-Eintrag."),
+    next: t("Open app B and choose the security key if prompted. Match the event by app and correlation ID. If Authentication Details says “Previously satisfied”, record that Entra reused earlier evidence. A fresh key touch is still unverified.", "Öffne App B und wähle den Sicherheitsschlüssel, sobald danach gefragt wird. Gleiche App und Korrelations-ID im Protokoll ab. Bei „Previously satisfied“ hat Entra einen früheren Nachweis verwendet. Eine neue Schlüsselberührung bleibt offen."),
+    guide: "key"
+  }
+};
 const demoUrl = "?example"+(german?"&lang=de":"");
 const page = "checker.html"+langQuery;
 const login = "login"+langQuery;
@@ -91,16 +131,46 @@ function showExample() {
   byId("mode").textContent=t("Example · fictional account","Beispiel · fiktives Konto");
   byId("offline-intro").hidden=false;byId("sample-controls").hidden=false;
   const field=byId("scenario");
-  if(query.get("scenario")==="hardware")field.value="hardware";
-  function render(){
-    const value=field.value;
-    const detail=value==="push"?t("This fictional session reports MFA. The method used is unspecified.","Die fiktive Sitzung meldet MFA. Die verwendete Methode bleibt offen."):t("This example shows registrations. No sign-in was performed.","Diese Ansicht zeigt Beispielregistrierungen. Es wurde keine Anmeldung durchgeführt.");
-    showResult({session:{detail},inventory:{status:examples[value]?"available":"unavailable",methods:examples[value]||[]}},value==="hardware");
-    const language=byId("language");
-    const other=new URL(language.href);other.searchParams.set("scenario",value);language.href=other.href;
+  function render() {
+    const value = field.value;
+    const rehearsal = rehearsalCases[value];
+    const records = rehearsal?.methods ?? examples[value];
+    const detail = rehearsal?.detail ?? (value === "push"
+      ? t("This fictional session reports MFA. The method used is unspecified.", "Die fiktive Sitzung meldet MFA. Die verwendete Methode bleibt offen.")
+      : t("This example shows registrations. No sign-in was performed.", "Diese Ansicht zeigt Beispielregistrierungen. Es wurde keine Anmeldung durchgeführt."));
+    showResult({session: {detail}, inventory: {status: records ? "available" : "unavailable", methods: records ?? []}}, value === "hardware");
+
+    const step = byId("rehearsal-step");
+    step.replaceChildren();
+    step.hidden = !rehearsal;
+    if (rehearsal) {
+      step.append(element("h3", t("What to try next", "Dein nächster Schritt")), element("p", rehearsal.next));
+      const actions = element("div", null, "actions");
+      if (rehearsal.pair) {
+        const partner = new URLSearchParams({example: "", scenario: rehearsal.pair});
+        if (german) partner.set("lang", "de");
+        actions.append(link(rehearsal.pairLabel, "checker.html?" + partner, "button primary"));
+      }
+      actions.append(link(t("Open the setup guide", "Einrichtung ansehen"), "guides.html#" + rehearsal.guide));
+      step.append(actions);
+    }
+    const language = byId("language");
+    const other = new URL(language.href);
+    other.searchParams.set("scenario", value);
+    language.href = other.href;
   }
-  if(Array.from(field.options).some(opt=>opt.value===query.get("scenario")))field.value=query.get("scenario");
-  field.addEventListener("change",render);render();
+  const requested = query.get("scenario");
+  if (Array.from(field.options).some(option => option.value === requested)) field.value = requested;
+  field.addEventListener("change", () => {
+    if (location.protocol !== "file:") {
+      const current = new URL(location.href);
+      current.searchParams.set("example", "");
+      current.searchParams.set("scenario", field.value);
+      history.replaceState(null, "", current);
+    }
+    render();
+  });
+  render();
 }
 function liveIntro(title,copy,...links){
   const controls=byId("live-controls");
@@ -112,7 +182,7 @@ const sample=()=>link(t("View an example","Beispiel ansehen"),demoUrl,"button se
 const retry=()=>link(t("Retry","Erneut versuchen"),page,"button primary");
 async function start(){
   setupLanguage();
-  if(location.protocol==="file:" || query.has("example"))return showExample();
+  if(document.documentElement.hasAttribute("data-static-demo") || location.protocol==="file:" || query.has("example"))return showExample();
   let config;
   try{
     const response=await fetch("api/config",{cache:"no-store"});
