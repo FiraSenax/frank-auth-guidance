@@ -17,3 +17,5 @@ jobs:
       - run: bash azure/package.sh
       - run: bash tools/package-static.sh
       - run: python3 tests/visuals.py build/auth-guidance-app.zip build/authguidance-static.zip
+      - run: bash tools/package-source.sh
+      - run: python3 tools/check-public-archive.py build/authguidance-static.zip

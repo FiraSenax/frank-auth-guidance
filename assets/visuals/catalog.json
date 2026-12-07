@@ -4,16 +4,13 @@
     "record": "Windows Hello for Business",
     "group": "pra",
     "title": {
-      "en": "Windows Hello for Business",
-      "de": "Windows Hello for Business"
+      "en": "Windows Hello for Business"
     },
     "caption": {
-      "en": "A local PIN or biometric unlocks the key on the Windows device.",
-      "de": "PIN oder Biometrie entsperren den Schlüssel auf dem Windows-Gerät."
+      "en": "A local PIN or biometric unlocks the key on the Windows device."
     },
     "alt": {
-      "en": "A person looks toward the infrared camera above a notebook screen.",
-      "de": "Eine Person blickt zur Infrarotkamera am oberen Rand eines Notebookdisplays."
+      "en": "A person looks toward the infrared camera above a notebook screen."
     }
   },
   {
@@ -21,16 +18,13 @@
     "record": "macOS platform credential",
     "group": "pra",
     "title": {
-      "en": "Platform SSO on macOS",
-      "de": "Platform SSO auf dem Mac"
+      "en": "Platform SSO on macOS"
     },
     "caption": {
-      "en": "With the Secure Enclave profile, the Mac protects the work credential.",
-      "de": "Beim Secure-Enclave-Profil schützt der Mac die Anmeldedaten für das Arbeitskonto."
+      "en": "With the Secure Enclave profile, the Mac protects the work credential."
     },
     "alt": {
-      "en": "A fingertip approaches the Touch ID sensor at the corner of a silver laptop keyboard.",
-      "de": "Eine Fingerspitze nähert sich dem Touch-ID-Sensor in der Ecke einer silbernen Notebooktastatur."
+      "en": "A fingertip approaches the Touch ID sensor at the corner of a silver laptop keyboard."
     }
   },
   {
@@ -38,16 +32,13 @@
     "record": "Microsoft Authenticator passkey",
     "group": "pra",
     "title": {
-      "en": "Mobile passkey in Authenticator",
-      "de": "Mobiler Passkey in Authenticator"
+      "en": "Mobile passkey in Authenticator"
     },
     "caption": {
-      "en": "The phone signs a challenge for the relying party. Push approval is a separate method.",
-      "de": "Das Telefon signiert eine an den Dienst gebundene Anfrage. Eine Push-Freigabe ist ein eigener Anmeldeweg."
+      "en": "The phone signs a challenge for the relying party. Push approval is a separate method."
     },
     "alt": {
-      "en": "A phone in a stand displays a stylized passkey symbol alongside an open laptop.",
-      "de": "Ein Telefon im Ständer zeigt neben einem aufgeklappten Laptop ein stilisiertes Passkey-Symbol."
+      "en": "A phone in a stand displays a stylized passkey symbol alongside an open laptop."
     }
   },
   {
@@ -55,16 +46,13 @@
     "record": "Passkey or FIDO2 security key",
     "group": "pra",
     "title": {
-      "en": "FIDO2 security key",
-      "de": "FIDO2-Sicherheitsschlüssel"
+      "en": "FIDO2 security key"
     },
     "caption": {
-      "en": "A portable key connects over USB or NFC. A generic FIDO2 record leaves the form factor open.",
-      "de": "Ein tragbarer Schlüssel verbindet sich per USB oder NFC. Bei einem allgemeinen FIDO2-Eintrag bleibt die Bauform offen."
+      "en": "A portable key connects over USB or NFC. A generic FIDO2 record leaves the form factor open."
     },
     "alt": {
-      "en": "A fingertip touches the metal contact of a USB security key inserted in a laptop.",
-      "de": "Eine Fingerspitze berührt den metallenen Kontakt eines im Laptop eingesteckten USB-Schlüssels."
+      "en": "A fingertip touches the metal contact of a USB security key inserted in a laptop."
     }
   },
   {
@@ -72,16 +60,13 @@
     "record": "Microsoft Authenticator app registration",
     "group": "other",
     "title": {
-      "en": "Authenticator push",
-      "de": "Push-Freigabe in Authenticator"
+      "en": "Authenticator push"
     },
     "caption": {
-      "en": "A notification can request an approval. A registration for the app alone does not establish a passkey.",
-      "de": "Eine Benachrichtigung kann um Freigabe bitten. Die App-Registrierung allein belegt keinen Passkey."
+      "en": "A notification can request an approval. A registration for the app alone does not establish a passkey."
     },
     "alt": {
-      "en": "Illustrative notification with a bell and two actions on a phone.",
-      "de": "Symbolische Benachrichtigung mit Glocke und zwei Aktionen auf einem Telefon."
+      "en": "Illustrative notification with a bell and two actions on a phone."
     }
   },
   {
@@ -89,16 +74,13 @@
     "record": "Password",
     "group": "other",
     "title": {
-      "en": "Password",
-      "de": "Kennwort"
+      "en": "Password"
     },
     "caption": {
-      "en": "A copied password can be entered on another site.",
-      "de": "Ein kopiertes Kennwort lässt sich auf einer anderen Seite eingeben."
+      "en": "A copied password can be entered on another site."
     },
     "alt": {
-      "en": "A monitor shows a masked password field and a text cursor.",
-      "de": "Ein Monitor zeigt ein verdecktes Kennwortfeld mit Eingabemarke."
+      "en": "A monitor shows a masked password field and a text cursor."
     }
   },
   {
@@ -106,16 +88,13 @@
     "record": "Phone verification",
     "group": "other",
     "title": {
-      "en": "SMS or voice verification",
-      "de": "SMS oder Anruf"
+      "en": "SMS or voice verification"
     },
     "caption": {
-      "en": "A phone number can receive a code or a call. Both can contribute to ordinary MFA.",
-      "de": "An eine Rufnummer kann ein Code oder ein Anruf gehen. Beides kann zur gewöhnlichen MFA beitragen."
+      "en": "A phone number can receive a code or a call. Both can contribute to ordinary MFA."
     },
     "alt": {
-      "en": "A mobile phone with a physical keypad shows an envelope symbol.",
-      "de": "Ein Mobiltelefon mit physischer Tastatur zeigt ein Briefsymbol."
+      "en": "A mobile phone with a physical keypad shows an envelope symbol."
     }
   },
   {
@@ -123,16 +102,13 @@
     "record": "Software one-time code",
     "group": "other",
     "title": {
-      "en": "Software one-time code",
-      "de": "Einmalcode aus einer App"
+      "en": "Software one-time code"
     },
     "caption": {
-      "en": "An authenticator app produces a short-lived transferable code.",
-      "de": "Eine Authentikator-App erzeugt einen kurzzeitig gültigen, übertragbaren Code."
+      "en": "An authenticator app produces a short-lived transferable code."
     },
     "alt": {
-      "en": "A phone shows a countdown ring around six masked code positions.",
-      "de": "Ein Telefon zeigt einen Zeitring um sechs verdeckte Codestellen."
+      "en": "A phone shows a countdown ring around six masked code positions."
     }
   },
   {
@@ -140,16 +116,13 @@
     "record": "Hardware one-time code",
     "group": "other",
     "title": {
-      "en": "Hardware OTP token",
-      "de": "Hardwaretoken für Einmalcodes"
+      "en": "Hardware OTP token"
     },
     "caption": {
-      "en": "A dedicated token displays a code to type. Its hardware alone does not provide phishing resistance.",
-      "de": "Der Token zeigt einen Code zum Abtippen. Das Gehäuse allein macht diese Anmeldung nicht phishingresistent."
+      "en": "A dedicated token displays a code to type. Its hardware alone does not provide phishing resistance."
     },
     "alt": {
-      "en": "A separate key-ring token with a segmented LCD and an orange strap.",
-      "de": "Ein separater Token mit Segmentanzeige und orangefarbener Schlaufe."
+      "en": "A separate key-ring token with a segmented LCD and an orange strap."
     }
   },
   {
@@ -157,16 +130,13 @@
     "record": "Recovery email",
     "group": "recovery",
     "title": {
-      "en": "Recovery email",
-      "de": "Wiederherstellungs-E-Mail"
+      "en": "Recovery email"
     },
     "caption": {
-      "en": "An email address can help restore access. It does not meet the pilot’s PRA strength.",
-      "de": "Eine E-Mail-Adresse kann bei der Wiederherstellung helfen. Sie erfüllt die PRA-Stärke des Piloten nicht."
+      "en": "An email address can help restore access. It does not meet the pilot’s PRA strength."
     },
     "alt": {
-      "en": "An open blue paper envelope contains a blank card.",
-      "de": "In einem offenen blauen Umschlag steckt eine unbeschriftete Karte."
+      "en": "An open blue paper envelope contains a blank card."
     }
   },
   {
@@ -174,16 +144,13 @@
     "record": "Temporary Access Pass",
     "group": "recovery",
     "title": {
-      "en": "Temporary Access Pass",
-      "de": "Temporärer Zugriffspass"
+      "en": "Temporary Access Pass"
     },
     "caption": {
-      "en": "A time-limited pass helps set up another method. Keep the actual pass private.",
-      "de": "Ein befristeter Pass hilft beim Einrichten einer weiteren Methode. Der echte Pass gehört nur in die Hände der vorgesehenen Person."
+      "en": "A time-limited pass helps set up another method. Keep the actual pass private."
     },
     "alt": {
-      "en": "An orange paper ticket lies beside an hourglass as an illustration of limited validity.",
-      "de": "Eine orangefarbene Papierkarte neben einer Sanduhr veranschaulicht die befristete Gültigkeit."
+      "en": "An orange paper ticket lies beside an hourglass as an illustration of limited validity."
     }
   }
 ]

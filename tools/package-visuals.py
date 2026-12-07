@@ -5,7 +5,7 @@ from struct import unpack
 from zipfile import ZipFile,ZIP_DEFLATED
 root=Path(__file__).resolve().parents[1]
 arg=argparse.ArgumentParser()
-for name in ('originals','renders','app_zip','output'):arg.add_argument(name,type=Path)
+for name in ('originals','renders','static_zip','output'):arg.add_argument(name,type=Path)
 arg.add_argument('--rollout-originals',type=Path,help='Directory containing the seven rollout PNG originals (or originals/rollout in a full pack).')
 ns=arg.parse_args();ns.output.mkdir(parents=True,exist_ok=True)
 catalog=json.loads((root/'assets/visuals/catalog.json').read_text())
@@ -43,41 +43,45 @@ meta(True)
 for k in main:
     add('photos/'+k+'.png',png(ns.originals/(k+'.png')))
     add('photos/'+k+'.webp',root/'assets/methods'/(k+'.webp'))
-    for lang in ('de','en'):
-        base=k+'-'+lang
-        add('method-cards/'+base+'.svg',root/'assets/method-cards'/(base+'.svg'))
-        add('method-cards/'+base+'.png',png(ns.renders/'method-cards'/(base+'.png')))
-for lang in ('de','en'):
-    base='four-methods-'+lang
-    add('overview/'+base+'.svg',root/'assets/visuals'/(base+'.svg'))
-    add('overview/'+base+'.png',png(ns.renders/'overview'/(base+'.png')))
-add('README.txt',('Vier Anmeldemethoden / Four sign-in methods\n\nphotos/ contains the original PNG illustrations and optimized WebP files.\nmethod-cards/ contains each full-size DE/EN sheet as an editable self-contained SVG and a large PNG.\noverview/ contains both group sheets. For Windows Hello for Business, macOS Platform SSO with Secure Enclave, a mobile Authenticator passkey and a FIDO2 security key.\n\nAlle Fotos sind KI-generierte Symbolbilder. Die Screens sind fiktiv. Die Tafel zum Hardwareprofil beschreibt ein Beispiel. Die integrierte phishingresistente MFA-Stärke gilt im Live-Piloten.\n\nKeep the MIT license when reusing the files.\n').encode())
+    base=k+'-en'
+    add('method-cards/'+base+'.svg',root/'assets/method-cards'/(base+'.svg'))
+    add('method-cards/'+base+'.png',png(ns.renders/'method-cards'/(base+'.png')))
+base='four-methods-en'
+add('overview/'+base+'.svg',root/'assets/visuals'/(base+'.svg'))
+add('overview/'+base+'.png',png(ns.renders/'overview'/(base+'.png')))
+add('README.txt', b'Four sign-in methods\n\nphotos/ contains original PNG illustrations and optimized WebP files. method-cards/ contains four English method sheets as editable SVGs and large PNGs. overview/ contains the group sheet. The images use fictional devices and screens. Keep LICENSE when sharing the project assets.\n')
 write('authguidance-methods.zip')
 destinations.clear();meta(False)
 for k in allphotos:add('originals/'+k+'.png',png(ns.originals/(k+'.png')))
 for folder,stems in [('method-cards',main),('architecture',['azure','access','hosting-f1','hosting-medium','hosting-best','hosting-options']),('overview',['four-methods'])]:
     for k in stems:
-        for lang in ('de','en'):
-            name=k+'-'+lang+'.png';add('png/'+folder+'/'+name,png(ns.renders/folder/name))
+        name=k+'-en.png'
+        add('png/'+folder+'/'+name,png(ns.renders/folder/name))
 rollout = ns.rollout_originals or ns.originals/'rollout'
 rollout_names = ['cover','workplace','windows','mac','phone','rehearsal','sync']
 for name in rollout_names:
     add('originals/rollout/'+name+'.png',png(rollout/(name+'.png')))
 add('ROLLOUT-PROMPTS.md',(root/'docs/visuals/ROLLOUT-PROMPTS.md').read_text().replace('../../assets/rollout/','guide/assets/rollout/').encode())
-with ZipFile(ns.app_zip) as app:
-    for name in app.namelist():
-        if name.startswith('public/') and not name.endswith('/'):
-            rel=Path(name.removeprefix('public/'))
-            if rel.is_absolute() or '..' in rel.parts:raise ValueError(name)
-            content=app.read(name)
-            if content!=(root/rel).read_bytes():raise ValueError('App ZIP differs from source '+str(rel))
-            add('guide/'+rel.as_posix(),content)
-blueprints = sorted((root/'assets/blueprints').glob('*.svg'))
-assert len(blueprints)==12
+with ZipFile(ns.static_zip) as site:
+    for entry in site.infolist():
+        if entry.is_dir():
+            continue
+        rel=Path(entry.filename)
+        if rel.is_absolute() or '..' in rel.parts:
+            raise ValueError(f'Unexpected static path: {rel}')
+        content=site.read(entry)
+        if rel.parent==Path('.') and rel.suffix=='.html':
+            if b'data-static-demo' not in content:
+                raise ValueError(f'Expected a static preview: {rel}')
+        elif content!=(root/rel).read_bytes():
+            raise ValueError(f'Static ZIP differs from source: {rel}')
+        add('guide/'+rel.as_posix(),content)
+blueprints = sorted((root/'assets/blueprints').glob('*-en.svg'))
+assert len(blueprints)==6
 for blueprint in blueprints:
     add('png/blueprints/'+blueprint.stem+'.png',png(ns.renders/'blueprints'/(blueprint.stem+'.png')))
 add('MICROSOFT-ICONS.md',root/'tools/architecture-icons/NOTICE.md')
-add('README.txt',('Authguidance · Bildpaket / image pack\n\nDeutsch: guide/assets/visuals/de.html\nEnglish: guide/assets/visuals/index.html\n\nOpen either gallery in a browser. Images and charts work offline. Links to the live pilot, Microsoft, GitHub and online documentation need internet access.\n\npng/blueprints/    High-resolution Azure and Entra diagrams with Microsoft product icons.\noriginals/    Original PNGs of eleven method illustrations and the two-app hosting illustration. originals/rollout/ contains the seven rollout photographs.\npng/          Large DE/EN exports of the four method sheets, the overview and all architecture diagrams.\nguide/assets/architecture/    Self-contained SVG architecture diagrams.\nguide/assets/method-cards/     Four method sheets in both languages as self-contained SVG.\nguide/assets/methods/          Optimized WebP photographs.\nguide/assets/visuals/          Galleries, overview sheets and bilingual catalog.\n\nAlle Fotos sind KI-generierte Symbolbilder. Geräte und Anzeigen sind exemplarisch. F1 und Entra zeigen den laufenden Piloten. Medium und Best sind Entwürfe.\n\nSee MICROSOFT-ICONS.md for Microsoft service symbols. Keep LICENSE when sharing the project assets. The Manrope font in guide/assets/fonts has its own OFL license. Product names belong to their owners. See PROMPTS.md for image credits.\n').encode())
+add('README.txt', b'Authguidance image pack\n\nOpen guide/assets/visuals/index.html in a browser. Images and charts work offline. The live pilot and online documentation require internet access.\n\noriginals/ contains the original method, hosting and rollout illustrations. png/ contains large English method sheets and architecture diagrams. guide/ contains the static website, editable SVGs and optimized WebP files. The seven rollout images are under originals/rollout/.\n\nThe images are illustrative. F1 shows the live pilot. Medium and Best are reference designs. See MICROSOFT-ICONS.md for Microsoft service symbols, LICENSE for project assets, the OFL in guide/assets/fonts for Manrope and PROMPTS.md for image credits.\n')
 write('authguidance-visuals.zip')
 
 destinations.clear()
@@ -91,7 +95,7 @@ write('authguidance-rollout-images.zip')
 destinations.clear()
 add('LICENSE',root/'LICENSE')
 add('MICROSOFT-ICONS.md',root/'tools/architecture-icons/NOTICE.md')
-add('README.txt',('Authguidance architecture diagrams in English and German\n\n'
+add('README.txt',('Authguidance architecture diagrams\n\n'
     'rebuild shows the sanitized source reconstruction. access and f1 show the frank.cloud pilot. '
     'medium and best illustrate proposed deployments. compare places the three hosting choices side by side.\n'
     'svg/ contains portable editable vectors. png/ contains 3200 x 2000 exports. webp/ contains web previews.\n'
