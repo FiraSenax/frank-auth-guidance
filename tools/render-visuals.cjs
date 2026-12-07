@@ -1,5 +1,5 @@
 // Requires Playwright and a local Chrome installation. No account or network is needed.
-const {chromium}=require('playwright');
+const {chromium}=require('playwright'),{execFileSync}=require('node:child_process');
 const fs=require('node:fs/promises'),p=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
  const dest=process.argv[2];if(!dest)throw Error('Pass the output directory');
@@ -11,7 +11,9 @@ const fs=require('node:fs/promises'),p=require('node:path'),{pathToFileURL}=requ
    const page=await b.newPage({viewport:{width,height},deviceScaleFactor:scale,reducedMotion:'reduce'});
    await page.goto(pathToFileURL(p.join(assets,folder,name)).href,{waitUntil:'load'});
    await page.evaluate(()=>document.fonts.ready);
-   await page.locator('svg').screenshot({path:p.join(out,name.replace(/\.svg$/,'.png')),animations:'disabled'});
+   const png=p.join(out,name.replace(/\.svg$/,'.png'));
+   await page.locator('svg').screenshot({path:png,animations:'disabled'});
+   if(folder!=='architecture') execFileSync('cwebp',['-quiet','-mt','-q','88','-resize','1440','0',png,'-o',p.join(assets,folder,name.replace(/\.svg$/,'.webp'))]);
    await page.close();
   }
  }

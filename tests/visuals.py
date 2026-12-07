@@ -32,6 +32,11 @@ class Links(HTMLParser):
             if not v or v.startswith(('https://','#')):continue
             f=(self.source.parent/v.split('?')[0].split('#')[0]).resolve()
             assert f.is_relative_to(root) and f.is_file(),(self.source,v)
+        href=item.get('href','')
+        if href.endswith('.svg') and ('method-cards/' in href or 'four-methods-' in href):
+            assert 'download' in item,(self.source,href)
+            preview=(self.source.parent/href).with_suffix('.webp')
+            assert preview.read_bytes()[8:12]==b'WEBP',preview
         if tag=='img':assert item.get('alt')
 for f in root.glob('assets/visuals/*.html'):
     parser=Links();parser.source=f;parser.feed(f.read_text())

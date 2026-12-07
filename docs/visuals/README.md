@@ -26,7 +26,7 @@ The separate hardware-only profile is an example. The diagram of B depicts the b
 
 The release ZIP contains the original PNG illustrations, optimized WebP images, both language editions of each diagram and method sheet as self-contained SVGs, and matching large PNGs. The local gallery runs by opening its HTML file. The published guide and code links need internet access. Include the supplied MIT license when sharing the assets. The unbranded, AI-generated method images are illustrative. Any depicted interface is fictional. Product names belong to their owners.
 
-Run these three drawing scripts and the gallery generator from the repository root with Python 3. They use the standard library and avoid external fonts or image services. Each method SVG embeds its own WebP for portability.
+Run these three drawing scripts and the gallery generator from the repository root with Python 3. They use the standard library and avoid external fonts or image services. Each method SVG embeds its own WebP for portability. The hosted gallery opens raster previews that work with the pilot’s same-origin image policy. Choose the SVG download for the editable file.
 
 ```sh
 python3 tools/draw-architecture.py
@@ -37,4 +37,4 @@ python3 tools/build-visual-gallery.py
 
 [Generation prompts for every new photograph](PROMPTS.md) · [MIT License](../../LICENSE)
 
-To create the large PNG exports, use `node tools/render-visuals.cjs <render-directory>` with Playwright and Chrome installed. To rebuild both image packs, extract the `originals/` directory from the complete release, run `bash azure/package.sh`, then use `python3 tools/package-visuals.py <originals-directory> <render-directory> build/auth-guidance-app.zip <output-directory>`. The smaller [four-method pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-methods.zip) is convenient for presentations. Each ZIP includes a SHA-256 manifest.
+To create the large PNG exports, use `node tools/render-visuals.cjs <render-directory>` with Playwright, Chrome and the WebP encoder (`cwebp`) installed. To rebuild both image packs, extract the `originals/` directory from the complete release, run `bash azure/package.sh`, then use `python3 tools/package-visuals.py <originals-directory> <render-directory> build/auth-guidance-app.zip <output-directory>`. The smaller [four-method pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-methods.zip) is convenient for presentations. Each ZIP includes a SHA-256 manifest.

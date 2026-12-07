@@ -1,6 +1,6 @@
 # Artwork
 
-These two editorial images were generated specifically for the field guide using built-in image generation. Both are stored as optimized WebP files for offline use. The subjects and lighting are illustrative. No source photographs or logos were supplied. The interface icons and favicon are original vector drawings.
+The original USB project supplied the two editorial images below, `touch.webp` and `backup.webp`. Both are unchanged from the source archive. The source credits describe them as illustrations generated specifically for the field guide. Both are stored as optimized WebP files for offline use. The subjects and lighting are illustrative. No source photographs or logos were supplied. The interface icons and favicon are original vector drawings.
 
 ## touch
 
