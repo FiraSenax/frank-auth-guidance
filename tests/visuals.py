@@ -72,7 +72,11 @@ if len(sys.argv)>2:
                 assert b'<html lang="en" data-static-demo>' in data, name
             else:
                 assert data==app.read('public/'+name),name
-        assert b'https://frank-authguidance-proof.azurewebsites.net/checker.html' in site.read('index.html')
+        home = site.read('index.html')
+        assert b'id="inventory-link" href="checker.html"' in home
+        assert b'id="test-link" href="compare.html#app-policies"' in home
+        assert b'.azurewebsites.net' not in home
+        assert b'id="app-policies"' in site.read('compare.html')
         evidence=json.loads(site.read('assets/readiness-profiles.json'))
         for profile in evidence['profiles']:
             assert len(profile['checks'])==len(set(profile['checks']))

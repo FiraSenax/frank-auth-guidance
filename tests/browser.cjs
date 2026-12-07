@@ -28,6 +28,11 @@ if(new URL(base).hostname!=='127.0.0.1')throw Error('Use an isolated local previ
    assert.match(await page.locator('.pra').nth(1).innerText(), /Hello for Business/);
    assert.match(await page.locator('.pra .fit').nth(1).innerText(),/Outside/);
    assert.match(await page.locator('.pra .fit').nth(2).innerText(),/unverified/);
+   await open('/checker.html?example&scenario=hello-before'+suffix);
+   assert.equal(await page.locator('#inventory .pra').count(),0);
+   await page.getByRole('link',{name:'See the PC after Hello setup'}).click();
+   await page.locator('#sample-controls').waitFor();
+   assert.match(await text('#inventory .pra'),/Windows Hello for Business/);
    await open('/checker.html?example&scenario=phone-signin'+suffix);
    assert.equal(await page.locator('#inventory .pra').count(),0);
    await page.locator('#rehearsal-step a').first().click();
@@ -62,8 +67,12 @@ if(new URL(base).hostname!=='127.0.0.1')throw Error('Use an isolated local previ
  await fits();
  for(const role of ['guide','proof']){
    const peer='https://example.org';
-   await page.route('**/api/config',r=>r.fulfill({json:{live:true,role,peer,profile:{target:'phishingResistantMfa'}}}));
+   await page.route('**/api/config',r=>r.fulfill({json:{live:true,role,peer,profile:{target:'phishingResistantMfa',visibleMethods:['windows','mac','phone','key'],allowedAAGUIDs:[]}}}));
    await page.route('**/api/readiness',r=>r.fulfill({json:{role,session:{status:role==='guide'?'signed-in':'target-reached'},inventory:role==='proof'?{status:'not-requested'}:{status:'available',methods:[{name:'Other registration',kind:'other',count:2,assurance:'unknown',fit:'unknown'}]}}}));
+   await open('/');
+   const peerLink = role === 'guide' ? '#test-link' : '#inventory-link';
+   await page.waitForFunction(([selector,href])=>document.querySelector(selector)?.href===href,[peerLink,peer+'/checker.html']);
+   assert.equal(await page.locator(role==='guide'?'#inventory-link':'#test-link').getAttribute('href'),'checker.html');
    await open('/checker.html?lang=de');await page.locator('#result').waitFor();
    assert.match(await text('#inventory'),role==='proof'?/Only app A/i:/Unclassified/i);
    assert.equal(await page.locator('#live-controls a').first().getAttribute('href'),peer+'/checker.html');await fits();

@@ -58,7 +58,7 @@ def draw(k,n):
     for y,small,rows in [(380,('LOCAL VERIFICATION'),unlock),(530,('SIGN-IN'),key)]:
         s+=rect(849,y-18,38,3,'#26718a')+eyebrow(849,y+15,small,'#456071')+lines(849,y+59,rows,24,33)
     s+=rect(44,702,1352,134,'#152a44',16)
-    s+=eyebrow(76,747,'LIVE PILOT   /   APP B','#a9e7d4')
+    s+=eyebrow(76,747,'BUILT-IN STRENGTH   /   APP B','#a9e7d4')
     s+=text(75,795,'Eligible for the built-in strength',28,'#ffffff',700)
     s+=rect(698,724,1,87,'#506478')
     s+=eyebrow(730,744,'EXAMPLE   /   FIDO2 HARDWARE ONLY','#f1cd9b')

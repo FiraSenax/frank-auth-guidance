@@ -136,5 +136,3 @@ body { background: radial-gradient(ellipse at 9% 0, #26374766, transparent 34rem
   .method-tile { display: grid; grid-template-columns: minmax(6.6rem, .68fr) 1.32fr; }
   .method-tile > img { height: 100%; min-height: 9.5rem; aspect-ratio: auto; }
 }
-.static-links { margin-block: 1.8rem; }
-.static-links a { color: var(--accent); }

@@ -14,11 +14,17 @@ const examples = {
 const password = example("Password", "other", "nonPra", "outside");
 const macCredential = example("macOS platform credential", "mac", "pra", "candidate");
 const rehearsalCases = {
+  "hello-before": {
+    methods: [password, push],
+    detail: "This fictional employee signs in to the PC with a password and uses Authenticator push for work. Windows Hello for Business has not been set up on this PC.",
+    next: "Ask endpoint support to check the Hello policy and provisioning prerequisites. Set up the work PIN when prompted and try Hello from this PC. An approved FIDO2 key is another option if the target policy accepts it.",
+    pair: "hello-policy", pairLabel: "See the PC after Hello setup", guide: "windows"
+  },
   "hello-policy": {
     methods: [hello, password],
     detail: "This employee completed Hello provisioning on the Windows PC after IT assigned the policy.",
     next: "Sign in to app B from that PC. A Hello registration can satisfy the built-in phishing-resistant strength. A hardware-key-only policy would require an approved key.",
-    guide: "windows"
+    pair: "hello-before", pairLabel: "See the PC before Hello setup", guide: "windows"
   },
   "mac-migration": {
     methods: [push, password],
