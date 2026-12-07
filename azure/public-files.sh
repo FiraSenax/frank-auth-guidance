@@ -2,6 +2,7 @@
 public_files=(
   index.html guides.html checker.html azure.html front-door.html migration.html compare.html
   README.md LICENSE ARTWORK.md azure/README.md server/README.md azure/PILOT.md
+  assets/blueprints/{rebuild,access,f1,medium,best,compare}-{de,en}.{svg,webp} assets/visuals/architecture-{de,en}.html
   assets/architecture/access-{de,en}.svg assets/architecture/azure-{de,en}.svg assets/architecture/hosting-{f1,medium,best,options}-{de,en}.svg assets/architecture/azure-studio.webp
   assets/method-cards/{windows,mac,phone,key}-{de,en}.{svg,webp}
   assets/methods/{windows,mac,phone,key,push,password,sms,totp,oath-token,recovery-email,tap}.webp

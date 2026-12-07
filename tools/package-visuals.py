@@ -72,7 +72,12 @@ with ZipFile(ns.app_zip) as app:
             content=app.read(name)
             if content!=(root/rel).read_bytes():raise ValueError('App ZIP differs from source '+str(rel))
             add('guide/'+rel.as_posix(),content)
-add('README.txt',('Authguidance · Bildpaket / image pack\n\nDeutsch: guide/assets/visuals/de.html\nEnglish: guide/assets/visuals/index.html\n\nOpen either gallery in a browser. Images and charts work offline. Links to the live pilot, Microsoft, GitHub and online documentation need internet access.\n\noriginals/    Original PNGs of eleven method illustrations and the two-app hosting illustration. originals/rollout/ contains the seven rollout photographs.\npng/          Large DE/EN exports of the four method sheets, the overview and all architecture diagrams.\nguide/assets/architecture/    Self-contained SVG architecture diagrams.\nguide/assets/method-cards/     Four method sheets in both languages as self-contained SVG.\nguide/assets/methods/          Optimized WebP photographs.\nguide/assets/visuals/          Galleries, overview sheets and bilingual catalog.\n\nAlle Fotos sind KI-generierte Symbolbilder. Geräte und Anzeigen sind exemplarisch. F1 und Entra zeigen den laufenden Piloten. Medium und Best sind Entwürfe.\n\nKeep LICENSE when sharing the project assets. The Manrope font in guide/assets/fonts has its own OFL license. Product names belong to their owners. See PROMPTS.md for image credits.\n').encode())
+blueprints = sorted((root/'assets/blueprints').glob('*.svg'))
+assert len(blueprints)==12
+for blueprint in blueprints:
+    add('png/blueprints/'+blueprint.stem+'.png',png(ns.renders/'blueprints'/(blueprint.stem+'.png')))
+add('MICROSOFT-ICONS.md',root/'tools/architecture-icons/NOTICE.md')
+add('README.txt',('Authguidance · Bildpaket / image pack\n\nDeutsch: guide/assets/visuals/de.html\nEnglish: guide/assets/visuals/index.html\n\nOpen either gallery in a browser. Images and charts work offline. Links to the live pilot, Microsoft, GitHub and online documentation need internet access.\n\npng/blueprints/    High-resolution Azure and Entra diagrams with Microsoft product icons.\noriginals/    Original PNGs of eleven method illustrations and the two-app hosting illustration. originals/rollout/ contains the seven rollout photographs.\npng/          Large DE/EN exports of the four method sheets, the overview and all architecture diagrams.\nguide/assets/architecture/    Self-contained SVG architecture diagrams.\nguide/assets/method-cards/     Four method sheets in both languages as self-contained SVG.\nguide/assets/methods/          Optimized WebP photographs.\nguide/assets/visuals/          Galleries, overview sheets and bilingual catalog.\n\nAlle Fotos sind KI-generierte Symbolbilder. Geräte und Anzeigen sind exemplarisch. F1 und Entra zeigen den laufenden Piloten. Medium und Best sind Entwürfe.\n\nSee MICROSOFT-ICONS.md for Microsoft service symbols. Keep LICENSE when sharing the project assets. The Manrope font in guide/assets/fonts has its own OFL license. Product names belong to their owners. See PROMPTS.md for image credits.\n').encode())
 write('authguidance-visuals.zip')
 
 destinations.clear()
@@ -82,3 +87,17 @@ for name in rollout_names:
     add('originals/'+name+'.png',png(rollout/(name+'.png')))
     add('webp/'+name+'.webp',root/'assets/rollout'/(name+'.webp'))
 write('authguidance-rollout-images.zip')
+
+destinations.clear()
+add('LICENSE',root/'LICENSE')
+add('MICROSOFT-ICONS.md',root/'tools/architecture-icons/NOTICE.md')
+add('README.txt',('Authguidance architecture diagrams in English and German\n\n'
+    'rebuild shows the sanitized source reconstruction. access and f1 show the frank.cloud pilot. '
+    'medium and best illustrate proposed deployments. compare places the three hosting choices side by side.\n'
+    'svg/ contains portable editable vectors. png/ contains 3200 x 2000 exports. webp/ contains web previews.\n'
+    'Microsoft retains the rights to its icons. See MICROSOFT-ICONS.md for sources and terms.\n').encode())
+for blueprint in blueprints:
+    add('svg/'+blueprint.name,blueprint)
+    add('png/'+blueprint.stem+'.png',png(ns.renders/'blueprints'/(blueprint.stem+'.png')))
+    add('webp/'+blueprint.stem+'.webp',blueprint.with_suffix('.webp'))
+write('authguidance-architecture.zip')

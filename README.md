@@ -1,6 +1,6 @@
 # Authguidance by frank.cloud
 
-[English field report](https://frank.cloud/blog/two-entra-apps-passkey-rollout) · [Try the older Phone Sign-in case](https://frank-authguidance.azurewebsites.net/checker.html?example&scenario=phone-signin) · [Static webspace ZIP](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-static.zip)
+[English field report](https://frank.cloud/blog/two-entra-apps-passkey-rollout) · [Try the older Phone Sign-in case](https://frank-authguidance.azurewebsites.net/checker.html?example&scenario=phone-signin) · [Static webspace ZIP](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.3.0/authguidance-static.zip)
 
 ### Where to run it
 
@@ -24,7 +24,9 @@ The [default profile](profiles/phishing-resistant.json) matches the built-in phi
 
 ## Visual guide
 
-Explore the [illustrated gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html) or the [German gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/de.html). Four method sheets explain Windows Hello for Business, macOS Platform SSO with Secure Enclave, the mobile passkey and a FIDO2 security key. Two architecture diagrams show the sign-in flow and the Azure hosting resources. [Download the image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-visuals.zip) for editable SVG diagrams and large PNGs. The [artwork index](docs/visuals/README.md) includes licensing, offline assets and generation prompts.
+The [six architecture diagrams](https://frank-authguidance.azurewebsites.net/assets/visuals/architecture-en.html) use official Microsoft service icons. The source reconstruction shows Front Door Standard with filtered public App Service origins, a shared P1v3 plan scaling from one to three workers, and private endpoints for Blob Storage and Key Vault. The F1 pilot and the Medium and Best reference designs have separate diagrams. [Download SVG, PNG and WebP diagrams](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.3.0/authguidance-architecture.zip) · [Microsoft icon terms](tools/architecture-icons/NOTICE.md).
+
+Explore the [illustrated gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html) or the [German gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/de.html). Four method sheets explain Windows Hello for Business, macOS Platform SSO with Secure Enclave, the mobile passkey and a FIDO2 security key. Two architecture diagrams show the sign-in flow and the Azure hosting resources. [Download the image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.3.0/authguidance-visuals.zip) for editable SVG diagrams and large PNGs. The [artwork index](docs/visuals/README.md) includes licensing, offline assets and generation prompts.
 
 ## What can my method do?
 

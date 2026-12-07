@@ -34,3 +34,15 @@ footer{margin-top:48px;padding:24px 0;background:#191b23;border-top:1px solid va
 .edition-grid figure { margin: 0; min-width: 0; }
 .edition-grid img { display: block; width: 100%; height: auto; aspect-ratio: 1.66; object-fit: cover; border-radius: .6rem; }
 .edition-grid figcaption { margin-top: .5rem; }
+
+.atlas { max-width: 1160px; }
+.atlas > h1 { margin: 2rem 0 .4rem; line-height: 1.08; letter-spacing: -.045em; }
+.atlas .local { flex-wrap: wrap; margin: 1.2rem 0 .65rem; }
+.atlas-section { padding-top: clamp(24px, 4vw, 48px); scroll-margin-top: 12px; }
+.atlas-section h2 { margin: .2rem 0 .4rem; font-size: clamp(1.65rem, 3vw, 2.45rem); line-height: 1.12; letter-spacing: -.04em; }
+.atlas-summary, .atlas-section details p { max-width: 84ch; color: var(--muted); }
+.atlas-section figure { margin: 1rem 0 .5rem; }
+.atlas-section img { display: block; width: 100%; height: auto; border-radius: .6rem; }
+.atlas-section figcaption { display: flex; flex-wrap: wrap; gap: .55rem 1.2rem; margin-top: .6rem; }
+.atlas-section summary { cursor: pointer; color: var(--blue); }
+.atlas-section details p { margin: .45rem 0 0; }
