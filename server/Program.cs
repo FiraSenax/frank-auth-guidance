@@ -138,6 +138,19 @@ var (profile, digest)=MethodProfile.Load(Path.Combine(site,"assets","method-prof
 if (live && paired && !string.Equals(digest, config["Guidance:ProfileDigest"], StringComparison.OrdinalIgnoreCase))
     throw new InvalidOperationException("Method profile differs from the profile verified at provisioning.");
 if (live && !paired && profile.KeysOnly) throw new InvalidOperationException("The key model restriction needs paired provisioning.");
+// Preserve bookmarked diagram and gallery URLs from the earlier bilingual editions.
+var legacyArtwork = new Dictionary<string, string>(StringComparer.Ordinal)
+{
+    ["/assets/visuals/de.html"] = "/assets/visuals/index.html"
+};
+foreach (var folder in new[] { "architecture", "blueprints", "method-cards", "visuals" })
+{
+    foreach (var file in Directory.EnumerateFiles(Path.Combine(site, "assets", folder), "*-en.*"))
+    {
+        var current = "/assets/" + folder + "/" + Path.GetFileName(file);
+        legacyArtwork[current.Replace("-en.", "-de.", StringComparison.Ordinal)] = current;
+    }
+}
 app.Use(async (http, next) =>
 {
     // App Service front end enforces HTTPS. Use the operator's canonical origin for
@@ -161,6 +174,12 @@ app.Use(async (http, next) =>
         await http.Response.WriteAsync("Open the configured HTTPS address for live mode.");
         return;
     }
+    if ((HttpMethods.IsGet(http.Request.Method) || HttpMethods.IsHead(http.Request.Method))
+        && legacyArtwork.TryGetValue(http.Request.Path.Value ?? "", out var artwork))
+    {
+        http.Response.Redirect(artwork + http.Request.QueryString, permanent: true);
+        return;
+    }
     await next();
 });
 
@@ -179,7 +198,7 @@ foreach (var page in new[] { "index.html", "guides.html", "checker.html", "azure
     }
     app.MapGet("/" + page, () => Results.File(Path.Combine(site, page), "text/html;charset=utf-8"));
 }
-foreach (var document in new[] { "README.md", "ARTWORK.md", "LICENSE", "azure/README.md", "azure/PILOT.md", "server/README.md" })
+foreach (var document in new[] { "README.md", "BUILD.md", "ARTWORK.md", "LICENSE", "azure/README.md", "azure/PILOT.md", "server/README.md" })
     app.MapGet("/" + document, () => Results.File(Path.Combine(site, document), "text/plain;charset=utf-8"));
 
 app.MapGet("/api/config", () => Results.Ok(new { live, role, peer, profile, inventoryEnabled = live && readMethods, checkAvailable = live && contextId != null }));
@@ -188,7 +207,7 @@ if (live)
     app.UseAuthentication();
     app.MapGet("/login", (HttpContext http) =>
     {
-        var properties = new AuthenticationProperties { RedirectUri = http.Request.Query["lang"] == "de" ? "/checker.html?lang=de" : "/checker.html" };
+        var properties = new AuthenticationProperties { RedirectUri = "/checker.html" };
         if (paired) properties.Items["pilotReference"] = Guid.NewGuid().ToString();
         if (http.Request.Query["check"] == "1")
         {

@@ -1,4 +1,4 @@
-"""Rebuild the four self-contained, bilingual pilot diagrams using the standard library."""
+"""Rebuild the two self-contained pilot diagrams using the standard library."""
 from html import escape
 from pathlib import Path
 
@@ -56,81 +56,77 @@ def header(n,section,title,sub,azure=False):
         a+=prism(1360,73,.8,'#6855bc','#5140a0','#b7abfb')
     a+=t(1537,58,'0'+str(n)+' / 02',17,'#cee5f6',700,'text-anchor="end" letter-spacing="2"')
     return a
-def footer(de):
-    return line(60,951,1540,951,'#b4c6d6',1)+tag(60,978,'FRANK.CLOUD   /   '+('PILOTARCHITEKTUR' if de else 'PILOT ARCHITECTURE'))+t(1540,978,'07 DEC 2026   •   F1 / WEST EUROPE',14,muted,700,'text-anchor="end" letter-spacing="1.5"')
-def sign(de):
-    L=lambda en,ge:ge if de else en
-    s=header(1,'entra',L('Two apps. Two sign-ins.','Zwei Apps, zwei Anmeldungen.'),L('How the pilot separates the method inventory from the access decision.','So trennt der Pilot den Methodenbestand von der Zugriffsentscheidung.'))
-    for x,label in [(60,L('01   USER','01   PERSON')),(337,'02   MICROSOFT ENTRA ID'),(781,'03   AZURE APP SERVICE'),(1195,L('04   RESULT','04   ERGEBNIS'))]:
+def footer():
+    return line(60,951,1540,951,'#b4c6d6',1)+tag(60,978,'FRANK.CLOUD   /   '+('PILOT ARCHITECTURE'))+t(1540,978,'07 DEC 2026   •   F1 / WEST EUROPE',14,muted,700,'text-anchor="end" letter-spacing="1.5"')
+def sign():
+    s=header(1,'entra','Two apps. Two sign-ins.','How the pilot separates the method inventory from the access decision.')
+    for x,label in [(60,'01   USER'),(337,'02   MICROSOFT ENTRA ID'),(781,'03   AZURE APP SERVICE'),(1195,'04   RESULT')]:
         s+=tag(x,274,label)
     # The fork is the human opening A or B. There is no token exchange from A to B.
     s+=path('M247 522 H278 M278 416 V635','#6b7b92',3)
     s+=arrow(278,416,330,416,blue)+arrow(278,635,330,635,violet)+dot(278,522,muted)
-    s+=box(60,439,187,172,navy)+glyph('web',84,461,'#9bdbff',1.18)+t(83,547,'Browser',30,white,700)+multi(83,579,[L('Pilot account','Pilotkonto')],20,'#d2e1f3')
+    s+=box(60,439,187,172,navy)+glyph('web',84,461,'#9bdbff',1.18)+t(83,547,'Browser',30,white,700)+multi(83,579,['Pilot account'],20,'#d2e1f3')
     for i,(y,letter,col,tint,req,title,result,ico) in enumerate([
-        (317,'A',blue,'#e6efff','MFA',L('Method guide','Methodencheck'),'Microsoft Graph','graph'),
-        (536,'B',violet,'#f1ecff',L('Phishing-resistant MFA','Phishingresistente MFA'),L('Access test','Zugriffstest'),L('Sign-in result','Anmeldeergebnis'),'result')]):
-        s+=box(337,y,350,193,white,'#c7d4e4')+mark(370,y+39,letter,col)+tag(401,y+45,L('POLICY','RICHTLINIE')+' '+letter,col)
+        (317,'A',blue,'#e6efff','MFA','Method guide','Microsoft Graph','graph'),
+        (536,'B',violet,'#f1ecff','Phishing-resistant MFA','Access test','Sign-in result','result')]):
+        s+=box(337,y,350,193,white,'#c7d4e4')+mark(370,y+39,letter,col)+tag(401,y+45,'POLICY'+' '+letter,col)
         s+=t(361,y+99,req,27,ink,700,'letter-spacing="-.7"')
-        s+=multi(361,y+139,[L('Target · app ','Ziel · App ')+letter,L('State · enabled','Status · aktiv')],19,muted,28)
+        s+=multi(361,y+139,['Target · app '+letter,'State · enabled'],19,muted,28)
         s+=arrow(690,y+99,774,y+99,col)
         s+=box(781,y,315,193,tint)+glyph('app',804,y+22,col)+tag(854,y+47,'WEB-APP '+letter,col)
         s+=t(805,y+99,title,32,ink,700,'letter-spacing="-1"')
-        s+=multi(805,y+139,[L('Own token audience','Eigene Token-Audience'),L('and local session','und lokale Sitzung')],19,muted,28)
+        s+=multi(805,y+139,['Own token audience','and local session'],19,muted,28)
         s+=arrow(1099,y+99,1188,y+99,teal if i==0 else violet)
         s+=box(1195,y,345,193,white,'#c7d4e4')+glyph(ico,1218,y+20,teal if i==0 else violet)+t(1219,y+99,result,29,ink,700,'letter-spacing="-.7"')
-        rr=([L('Own registrations','Eigene Registrierungen'), 'UserAuthenticationMethod.Read'] if i==0 else [L('No method inventory','Kein Methodenabruf'),L('SSO can satisfy the policy.','SSO kann die Richtlinie erfüllen.')])
+        rr=(['Own registrations', 'UserAuthenticationMethod.Read'] if i==0 else ['No method inventory','SSO can satisfy the policy.'])
         s+=multi(1219,y+138,rr,18,muted,28)
     s+=box(60,775,1480,136,navy)+box(85,799,5,84,'#eabc78',r=2)
-    s+=tag(113,822,L('COMPARISON IN ENTRA','VERGLEICH IN ENTRA'),'#f7d8a8')+t(112,866,'Conditional Access Policy Plan',32,white,700,'letter-spacing="-1"')
+    s+=tag(113,822,'COMPARISON IN ENTRA','#f7d8a8')+t(112,866,'Conditional Access Policy Plan',32,white,700,'letter-spacing="-1"')
     s+=line(679,803,679,881,'#445672',1)
-    s+=multi(716,835,[L('Two report-only rules mirror the app targets and strengths.','Zwei Regeln im Berichtsmodus spiegeln App-Ziele und Stärken.'),L('The active policies enforce access. Check the applied policy in the sign-in log.','Die aktiven Richtlinien steuern den Zugriff. Den Nachweis liefert das Anmeldeprotokoll.')],20,'#d8e6f4',33)
-    return s+footer(de)
-def azure(de):
-    L=lambda en,ge:ge if de else en
-    s=header(2,'azure',L('One plan. Two web apps.','Ein Plan für zwei Web-Apps.'),L('Azure hosts both sites. Each uses its own identity and Entra registration.','Azure hostet beide Sites. Jede hat eine eigene Identität und Entra-Registrierung.'),True)
+    s+=multi(716,835,['Two report-only rules mirror the app targets and strengths.','The active policies enforce access. Check the applied policy in the sign-in log.'],20,'#d8e6f4',33)
+    return s+footer()
+def azure():
+    s=header(2,'azure','One plan. Two web apps.','Azure hosts both sites. Each uses its own identity and Entra registration.',True)
     # The nested boundaries distinguish hosting resources, identities and the separate Entra tenant.
     s+=box(60,263,873,499,'#e1edf6','#bbcfdf')+glyph('cloud',85,288,blue)
-    s+=tag(137,306,'MICROSOFT AZURE',blue)+t(87,352,L('Pilot resource group','Ressourcengruppe des Piloten'),33,ink,700,'letter-spacing="-1"')
+    s+=tag(137,306,'MICROSOFT AZURE',blue)+t(87,352,'Pilot resource group',33,ink,700,'letter-spacing="-1"')
     s+=t(89,381,'West Europe',18,muted,500)
     s+=box(86,411,474,319,white,'#b7d1e5')+glyph('layers',107,427,blue,.83)
     s+=tag(150,449,'APP SERVICE PLAN',blue)+t(111,486,'Free F1  /  Linux',28,ink,700)
     for y,k,col,tint,hname in [(509,'A',blue,'#ebf3ff','frank-authguidance'),(623,'B',violet,'#f2edfc','frank-authguidance-proof')]:
         s+=box(111,y,423,85,tint,r=12)+mark(141,y+41,k,col)+t(173,y+37,hname,22,ink,700,'letter-spacing="-.4"')+t(173,y+64,'Web App   ·   .NET 10',18,muted)
-    s+=tag(610,452,L('HOST IDENTITIES','HOSTIDENTITÄTEN'),teal)
+    s+=tag(610,452,'HOST IDENTITIES',teal)
     s+=t(610,483,'User-assigned',21,muted,500)
     for y,letter,col in [(509,'A',blue),(623,'B',violet)]:
         s+=arrow(536,y+43,600,y+43,col)+box(607,y,299,85,white,'#c1d6dc',r=12)
         s+=glyph('id',623,y+23,col,.9)+t(673,y+37,'Managed Identity',21,ink,700)+t(673,y+64,'Host '+letter,18,muted)
     s+=box(1031,263,509,499,'#eae6f8','#cfc3e6')+glyph('policy',1055,288,violet)
     s+=tag(1107,306,'MICROSOFT ENTRA ID',violet)+t(1058,352,'Tenant frank.cloud',33,ink,700,'letter-spacing="-1"')
-    s+=t(1059,381,L('Two single-tenant applications','Zwei Single-Tenant-Anwendungen'),18,muted)
-    s+=tag(1059,452,L('APP REGISTRATIONS','APP-REGISTRIERUNGEN'),violet)
-    s+=t(1059,483,L('One audience per app','Eine Audience je App'),21,muted)
-    for y,letter,col,role in [(509,'A',blue,L('Method guide','Methodencheck')),(623,'B',violet,L('Access test','Zugriffstest'))]:
+    s+=t(1059,381,'Two single-tenant applications',18,muted)
+    s+=tag(1059,452,'APP REGISTRATIONS',violet)
+    s+=t(1059,483,'One audience per app',21,muted)
+    for y,letter,col,role in [(509,'A',blue,'Method guide'),(623,'B',violet,'Access test')]:
         s+=arrow(907,y+43,1053,y+43,col)
         s+=box(1060,y,451,85,white,'#cbc2da',r=12)+mark(1091,y+41,letter,col)
-        s+=t(1124,y+38,role,23,ink,700)+t(1124,y+65,L('Federated credential','Föderierte Anmeldeinformation'),17,muted)
+        s+=t(1124,y+38,role,23,ink,700)+t(1124,y+65,'Federated credential',17,muted)
     s+=box(60,800,1480,111,navy)
-    s+=glyph('key',88,835,'#97e4ce')+tag(144,838,L('TRUST','VERTRAUEN'),'#a9eed9')
-    s+=t(145,875,L('One identity per registration','Eine Identität je Registrierung'),29,white,700,'letter-spacing="-.6"')
+    s+=glyph('key',88,835,'#97e4ce')+tag(144,838,'TRUST','#a9eed9')
+    s+=t(145,875,'One identity per registration',29,white,700,'letter-spacing="-.6"')
     s+=line(682,825,682,887,'#445672',1)
-    s+=multi(718,846,[L('The app uses its managed identity as a federated client credential.','Die App nutzt ihre verwaltete Identität als föderierte Client-Anmeldeinformation.'),L('Both sites use HTTPS on their own azurewebsites.net hostnames.','Beide Sites sind per HTTPS über eigene azurewebsites.net-Adressen erreichbar.')],20,'#d8e6f4',28)
-    return s+footer(de)
+    s+=multi(718,846,['The app uses its managed identity as a federated client credential.','Both sites use HTTPS on their own azurewebsites.net hostnames.'],20,'#d8e6f4',28)
+    return s+footer()
 
-def document(id,lang,title,desc,drawing):
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="{id}-title {id}-desc" xml:lang="{lang}">
+def document(id,title,desc,drawing):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-labelledby="{id}-title {id}-desc" xml:lang="en">
 <title id="{id}-title">{escape(title)}</title><desc id="{id}-desc">{escape(desc)}</desc>
 <defs><linearGradient id="header" x2="1" y2="0" gradientUnits="objectBoundingBox"><stop stop-color="#102039"/><stop offset=".55" stop-color="#1b3156"/><stop offset="1" stop-color="#193d62"/></linearGradient><pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 0h34 M0 0v34" fill="none" stroke="#92bbd7" opacity=".14" stroke-width="1"/></pattern></defs>
 {drawing}</svg>\n'''
 def main():
     OUT.mkdir(exist_ok=True,parents=True)
-    for lang in ('de','en'):
-        de=lang=='de'
-        for name,fn,title,desc in [
-            ('access',sign,'Zwei Apps, zwei Anmeldungen' if de else 'Two apps, two sign-ins',
-             'App A verlangt MFA und liest eigene Methoden delegiert aus Microsoft Graph. App B verlangt phishingresistente MFA und liest keine Methoden. Zwei Plan-Regeln laufen im Berichtsmodus.' if de else 'App A requires MFA and reads the signed-in user’s methods through delegated Graph access. App B requires phishing-resistant MFA and has no inventory access. Two plan rules run in report-only mode.'),
-            ('azure',azure,'Ein Plan für zwei Web-Apps' if de else 'One plan for two web apps',
-             'Ein Linux-F1-Plan in West Europe hostet zwei Websites. Jede hat eine eigene benutzerseitig zugewiesene verwaltete Identität und eine eigene Vertrauensbeziehung zur Entra-App-Registrierung.' if de else 'One Linux Free F1 plan in West Europe hosts two websites. Each has a separate user-assigned managed identity trusted by its own Entra app registration.')]:
-            (OUT/f'{name}-{lang}.svg').write_text(document(name,lang,title,desc,fn(de)))
+    for name,fn,title,desc in [
+        ('access',sign,'Two apps, two sign-ins',
+         'App A requires MFA and reads the signed-in user’s methods through delegated Graph access. App B requires phishing-resistant MFA and has no inventory access. Two plan rules run in report-only mode.'),
+        ('azure',azure,'One plan for two web apps',
+         'One Linux Free F1 plan in West Europe hosts two websites. Each has a separate user-assigned managed identity trusted by its own Entra app registration.')]:
+        (OUT/f'{name}-en.svg').write_text(document(name,title,desc,fn()))
 if __name__=='__main__':main()

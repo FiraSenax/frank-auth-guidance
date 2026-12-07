@@ -9,7 +9,7 @@ assert len(cat)==len({m['id'] for m in cat})==len({m['record'] for m in cat})==1
 assert [m['id'] for m in cat if m['group']=='pra']==['windows','mac','phone','key']
 for m in cat:
     img=root/'assets/methods'/(m['id']+'.webp')
-    assert img.read_bytes()[8:12]==b'WEBP' and m['alt']['de'] and m['alt']['en']
+    assert img.read_bytes()[8:12]==b'WEBP' and set(m['alt'])=={'en'} and m['alt']['en']
 def generated():
     return sorted([*root.glob('assets/architecture/*.svg'),*root.glob('assets/blueprints/*.svg'),*root.glob('assets/method-cards/*.svg'),*root.glob('assets/visuals/*.svg'),*root.glob('assets/visuals/*.html')])
 def hashes():return {f:hashlib.sha256(f.read_bytes()).digest() for f in generated()}
@@ -18,7 +18,7 @@ for script in ('draw-architecture','draw-cloud-architecture','draw-method-cards'
     subprocess.run([sys.executable,str(root/'tools'/(script+'.py'))],check=True)
 assert hashes()==before
 svgs=[f for f in generated() if f.suffix=='.svg']
-assert len(svgs)==34
+assert len(svgs)==17
 for file in svgs:
     view=ET.parse(file).getroot()
     assert view.get('role')=='img' and view.find('{*}title').text and view.find('{*}desc').text
@@ -40,23 +40,22 @@ class Links(HTMLParser):
         if tag=='img':assert item.get('alt')
 for f in root.glob('assets/visuals/*.html'):
     parser=Links();parser.source=f;parser.feed(f.read_text())
-for lang in ('de','en'):
-    atlas=(root/f'assets/visuals/architecture-{lang}.html').read_text()
-    for name in ('access','f1','medium','best','rebuild','compare'):
-        assert f'id="{name}"' in atlas and f'{name}-{lang}.webp' in atlas
-        image=ET.parse(root/f'assets/blueprints/{name}-{lang}.svg').getroot()
-        ids=[e.attrib['id'] for e in image.iter() if 'id' in e.attrib]
-        assert len(set(ids))==len(ids)
-        used=image.findall('.//{*}use')
-        assert used and all(e.attrib['href'][1:] in ids for e in used)
-    for card in ('windows','mac','phone','key','overview'):
-        sheet=(root/f'assets/visuals/sheet-{card}-{lang}.html').read_text()
-        assert 'name="viewport"' in sheet and '.webp" width="1440"' in sheet
-    text=(root/f'assets/visuals/hosting-{lang}.html').read_text()
-    for part in ('f1','medium','best'):
-        assert f'id="{part}"' in text and f'../blueprints/{part}-{lang}.svg' in text
-    for term in ('X-Azure-FDID','AzureFrontDoor.Backend','Private Link','P1v3','UserAuthenticationMethod.Read','SCM'):
-        assert term in text
+atlas=(root/f'assets/visuals/architecture-en.html').read_text()
+for name in ('access','f1','medium','best','rebuild','compare'):
+    assert f'id="{name}"' in atlas and f'{name}-en.webp' in atlas
+    image=ET.parse(root/f'assets/blueprints/{name}-en.svg').getroot()
+    ids=[e.attrib['id'] for e in image.iter() if 'id' in e.attrib]
+    assert len(set(ids))==len(ids)
+    used=image.findall('.//{*}use')
+    assert used and all(e.attrib['href'][1:] in ids for e in used)
+for card in ('windows','mac','phone','key','overview'):
+    sheet=(root/f'assets/visuals/sheet-{card}-en.html').read_text()
+    assert 'name="viewport"' in sheet and '.webp" width="1440"' in sheet
+text=(root/f'assets/visuals/hosting-en.html').read_text()
+for part in ('f1','medium','best'):
+    assert f'id="{part}"' in text and f'../blueprints/{part}-en.svg' in text
+for term in ('X-Azure-FDID','AzureFrontDoor.Backend','Private Link','P1v3','UserAuthenticationMethod.Read','SCM'):
+    assert term in text
 if len(sys.argv)>1:
     with zipfile.ZipFile(sys.argv[1]) as z:
         for directory in ('visuals','architecture','method-cards','methods','rollout','blueprints'):
@@ -78,4 +77,4 @@ if len(sys.argv)>2:
         for profile in evidence['profiles']:
             assert len(profile['checks'])==len(set(profile['checks']))
             assert set(profile['checks'])<=set(evidence['checks'])
-print('Verified all art, both offline galleries, generated diagrams and selection of the four PRA methods.')
+print('Verified all art, the English gallery, generated diagrams and selection of the four PRA methods.')

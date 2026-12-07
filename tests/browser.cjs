@@ -15,21 +15,23 @@ if(new URL(base).hostname!=='127.0.0.1')throw Error('Use an isolated local previ
  const fits=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),page.url());
  let inventoryCalls=0;
  page.on('request',r=>{if(r.url().includes('/api/readiness'))inventoryCalls++});
- for(const lang of ['de','en']){
-   await open('/checker.html?example&lang='+lang);
+ for(const suffix of ['', '&lang=de']){
+   await open('/checker.html?example'+suffix);
+   await page.locator('#result').waitFor();
    assert.equal(await page.locator('.method-result').count(),3);
    assert.match(await text('.nonPra'),/push/i);
    assert.match(await text('.pra'),/passkey/i);
    assert.match(await text('.recovery'),/PRA/);
-   assert.match(await text('#mode'),lang==='de'?/fiktives Konto/i:/fictional account/i);
+   assert.match(await text('#mode'),/fictional account/i);
    await fits();
    await page.locator('#scenario').selectOption('hardware');
    assert.match(await page.locator('.pra').nth(1).innerText(), /Hello for Business/);
-   assert.match(await page.locator('.pra .fit').nth(1).innerText(),lang==='de'?/keinem freigegebenen/:/Outside/);
-   assert.match(await page.locator('.pra .fit').nth(2).innerText(),lang==='de'?/ungeklärt/:/unverified/);
-   await open('/checker.html?example&scenario=phone-signin&lang='+lang);
+   assert.match(await page.locator('.pra .fit').nth(1).innerText(),/Outside/);
+   assert.match(await page.locator('.pra .fit').nth(2).innerText(),/unverified/);
+   await open('/checker.html?example&scenario=phone-signin'+suffix);
    assert.equal(await page.locator('#inventory .pra').count(),0);
    await page.locator('#rehearsal-step a').first().click();
+   await page.locator('#sample-controls').waitFor();
    assert.equal(await page.locator('#scenario').inputValue(),'phone-enrolled');
    assert.equal(await page.locator('#inventory .pra').count(),1);
    assert.match(await text('#inventory .pra'),/passkey/i);
@@ -63,8 +65,8 @@ if(new URL(base).hostname!=='127.0.0.1')throw Error('Use an isolated local previ
    await page.route('**/api/config',r=>r.fulfill({json:{live:true,role,peer,profile:{target:'phishingResistantMfa'}}}));
    await page.route('**/api/readiness',r=>r.fulfill({json:{role,session:{status:role==='guide'?'signed-in':'target-reached'},inventory:role==='proof'?{status:'not-requested'}:{status:'available',methods:[{name:'Other registration',kind:'other',count:2,assurance:'unknown',fit:'unknown'}]}}}));
    await open('/checker.html?lang=de');await page.locator('#result').waitFor();
-   assert.match(await text('#inventory'),role==='proof'?/Nur App A/:/ungeklärt/);
-   assert.equal(await page.locator('#live-controls a').first().getAttribute('href'),peer+'/checker.html?lang=de');await fits();
+   assert.match(await text('#inventory'),role==='proof'?/Only app A/i:/Unclassified/i);
+   assert.equal(await page.locator('#live-controls a').first().getAttribute('href'),peer+'/checker.html');await fits();
    await page.unrouteAll();
  }
  for(const p of ['/', '/guides.html','/migration.html','/azure.html','/front-door.html']){await open(p);await fits();}

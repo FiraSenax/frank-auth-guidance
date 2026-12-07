@@ -1,6 +1,12 @@
 # Authguidance by frank.cloud
 
-[English field report](https://frank.cloud/blog/two-entra-apps-passkey-rollout) · [Try the older Phone Sign-in case](https://frank-authguidance.azurewebsites.net/checker.html?example&scenario=phone-signin) · [Static webspace ZIP](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.3.0/authguidance-static.zip)
+[English field report](https://frank.cloud/blog/two-entra-apps-passkey-rollout) · [Try the older Phone Sign-in case](https://frank-authguidance.azurewebsites.net/checker.html?example&scenario=phone-signin) · [Static webspace ZIP](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.4.0/authguidance-static.zip)
+
+## Build your own guide
+
+[Download the source build kit](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.4.0/authguidance-build-kit.zip) · [Follow the build instructions](BUILD.md)
+
+Extract the kit to build either a plain website or the two-app live pilot. The static build runs on ordinary HTTPS hosting. For live Entra sign-in, compile the .NET server locally and deploy the same build to two hosts with separate identities and access policies. The kit includes both sample method profiles, Bicep, the Entra setup scripts and their tests.
 
 ### Where to run it
 
@@ -24,13 +30,13 @@ The [default profile](profiles/phishing-resistant.json) matches the built-in phi
 
 ## Visual guide
 
-The [six architecture diagrams](https://frank-authguidance.azurewebsites.net/assets/visuals/architecture-en.html) use official Microsoft service icons. The source reconstruction shows Front Door Standard with filtered public App Service origins, a shared P1v3 plan scaling from one to three workers, and private endpoints for Blob Storage and Key Vault. The F1 pilot and the Medium and Best reference designs have separate diagrams. [Download SVG, PNG and WebP diagrams](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.3.0/authguidance-architecture.zip) · [Microsoft icon terms](tools/architecture-icons/NOTICE.md).
+The [six architecture diagrams](https://frank-authguidance.azurewebsites.net/assets/visuals/architecture-en.html) use official Microsoft service icons. The source reconstruction shows Front Door Standard with filtered public App Service origins, a shared P1v3 plan scaling from one to three workers, and private endpoints for Blob Storage and Key Vault. The F1 pilot and the Medium and Best reference designs have separate diagrams. [Download SVG, PNG and WebP diagrams](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.4.0/authguidance-architecture.zip) · [Microsoft icon terms](tools/architecture-icons/NOTICE.md).
 
-Explore the [illustrated gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html) or the [German gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/de.html). Four method sheets explain Windows Hello for Business, macOS Platform SSO with Secure Enclave, the mobile passkey and a FIDO2 security key. Two architecture diagrams show the sign-in flow and the Azure hosting resources. [Download the image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.3.0/authguidance-visuals.zip) for editable SVG diagrams and large PNGs. The [artwork index](docs/visuals/README.md) includes licensing, offline assets and generation prompts.
+Explore the [illustrated gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html). Four method sheets explain Windows Hello for Business, macOS Platform SSO with Secure Enclave, the mobile passkey and a FIDO2 security key. Two architecture diagrams show the sign-in flow and the Azure hosting resources. [Download the image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.4.0/authguidance-visuals.zip) for editable SVG diagrams and large PNGs. The [artwork index](docs/visuals/README.md) includes licensing, offline assets and generation prompts.
 
 ## What can my method do?
 
-[Try the fictional account in English](https://frank-authguidance.azurewebsites.net/checker.html?example) · [Methoden auf Deutsch prüfen](https://frank-authguidance.azurewebsites.net/checker.html?example&lang=de) · [Compare a hardware profile](https://frank-authguidance.azurewebsites.net/checker.html?example&scenario=hardware)
+[Try the fictional account in English](https://frank-authguidance.azurewebsites.net/checker.html?example) · [Compare a hardware profile](https://frank-authguidance.azurewebsites.net/checker.html?example&scenario=hardware)
 
 The first app uses delegated `UserAuthenticationMethod.Read` on Microsoft Graph. Each supported registration gets a plain-language explanation and a separate assessment against the target. For example, an Authenticator passkey resists phishing and a push approval can be relayed. A missing or unfamiliar method stays unassessed. The second app makes its own sign-in request. See [Microsoft’s API reference](https://learn.microsoft.com/en-us/graph/api/authentication-list-methods?view=graph-rest-1.0) and [method combinations](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths).
 
@@ -67,4 +73,4 @@ For the original single-app B1 design, transfer this source ZIP to the deploymen
 
 The project's original code, text and artwork are provided under the [MIT License](LICENSE), to the extent rights can be granted. Manrope is distributed under its [SIL Open Font License](assets/fonts/OFL.txt). External documentation, linked services, product names and brand marks belong to their respective owners. The project includes no third-party product screenshots.
 
-[Compare the three Azure hosting designs and their limitations](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-en.html) · [Architekturvergleich auf Deutsch](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-de.html)
+[Compare the three Azure hosting designs and their limitations](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-en.html)
