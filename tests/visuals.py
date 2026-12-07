@@ -41,6 +41,9 @@ class Links(HTMLParser):
 for f in root.glob('assets/visuals/*.html'):
     parser=Links();parser.source=f;parser.feed(f.read_text())
 for lang in ('de','en'):
+    for card in ('windows','mac','phone','key','overview'):
+        sheet=(root/f'assets/visuals/sheet-{card}-{lang}.html').read_text()
+        assert 'name="viewport"' in sheet and '.webp" width="1440"' in sheet
     text=(root/f'assets/visuals/hosting-{lang}.html').read_text()
     for part in ('f1','medium','best'):
         assert f'id="{part}"' in text and f'hosting-{part}-{lang}.svg' in text
