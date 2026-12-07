@@ -74,7 +74,7 @@ az afd custom-domain show -g "$group" --profile-name "$profile" \
   --parameters "${params[@]}" attachRoute=true</code></pre>
         <p>Keep using <code>attachRoute=true</code> in subsequent deployments. The template creates routing and TLS. Configure a WAF policy and diagnostic settings separately as required.</p>
       </section>
-      <section id="standard" class="guide-section guide-copy"><p class="kicker">Standard</p><h2>Close the public path around the edge</h2>
+      <section id="standard" class="guide-section guide-copy"><p class="kicker">Standard</p><h2>Close the public path around the edge</h2><p><a class="source" href="assets/visuals/hosting-en.html">See diagrams of the F1, Medium Security and Best Security designs</a></p>
         <p>Standard sends traffic to a public origin. In App Service, allow a request only when its source matches <code>AzureFrontDoor.Backend</code> <strong>and</strong> its <code>X-Azure-FDID</code> header matches the profile's Front Door ID. The service tag is shared across customers. A standalone header check accepts traffic from untrusted networks.</p>
         <pre><code>fdid=$(az afd profile show -g "$group" --profile-name "$profile" \
   --query frontDoorId -o tsv)

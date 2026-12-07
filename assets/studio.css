@@ -25,3 +25,5 @@ body{background:var(--bg)}.wrap{width:min(1180px,90vw)}.site-head,.site-foot{bac
 .target-label{font-weight:750;color:#3a39a3}.check-panel,.check-aside{min-width:0;overflow-wrap:anywhere}
 #scenario{max-width:100%}
 #check-title{overflow-wrap:anywhere}main[lang=de] #check-title{font-size:clamp(2rem,5.2vw,4.6rem)}
+
+.pilot-map{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #d5deea;margin-block:1.2rem}.guide-copy .pilot-map{max-width:100%}.method-head img{width:88px;height:66px;object-fit:cover}.method-head>div{min-width:0}

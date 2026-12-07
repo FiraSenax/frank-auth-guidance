@@ -15,3 +15,4 @@ jobs:
       - run: pwsh -NoProfile -File tests/Pair.Tests.ps1
       - run: for f in assets/*.js tests/*.cjs; do node --check "$f"; done
       - run: bash azure/package.sh
+      - run: python3 tests/visuals.py build/auth-guidance-app.zip

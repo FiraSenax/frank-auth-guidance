@@ -17,6 +17,14 @@ const methodInfo = {
   "Temporary Access Pass": ["Temporärer Zugriffspass", "Use this time-limited pass to set up a stronger method. The pass itself is transferable.", "Mit dem befristeten Pass kannst du eine stärkere Methode einrichten. Der Pass selbst ist übertragbar."],
   "Other registration": ["Weitere Registrierung", "We cannot classify this record. Check Security info or ask your administrator.", "Dieser Eintrag lässt sich nicht sicher zuordnen. Prüfe deine Sicherheitsinformationen oder frage deinen Administrator."]
 };
+// A generic FIDO2 registration leaves the physical form factor open.
+const methodPicture = Object.freeze({
+  "Windows Hello for Business":"windows", "macOS platform credential":"mac",
+  "Microsoft Authenticator passkey":"phone", "Microsoft Authenticator app registration":"push",
+  "Password":"password", "Phone verification":"sms", "Software one-time code":"totp",
+  "Hardware one-time code":"oath-token", "Recovery email":"recovery-email",
+  "Temporary Access Pass":"tap"
+});
 const assuranceName = {
   pra: t("Phishing-resistant", "Phishingresistent"),
   nonPra: t("Not phishing-resistant", "Nicht phishingresistent"),

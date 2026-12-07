@@ -12,6 +12,10 @@ The public pages and fictional examples are open to everyone. Personal sign-in i
 
 The [default profile](profiles/phishing-resistant.json) matches the built-in phishing-resistant MFA strength. The [security key example](profiles/security-keys.json) pairs the checker with a custom strength limited to explicitly listed FIDO2 models. The [profile editor](compare.html#profiles) exports JSON for use by the operator. Review registration attestation separately. Read the runbook before provisioning. The F1 pilot leaves the tenant’s authentication method settings untouched.
 
+## Visual guide
+
+Explore the [illustrated gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html) or the [German gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/de.html). Four method sheets explain Windows Hello for Business, macOS Platform SSO with Secure Enclave, the mobile passkey and a FIDO2 security key. Two architecture diagrams show the sign-in flow and the Azure hosting resources. [Download the image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-visuals.zip) for editable SVG diagrams and large PNGs. The [artwork index](docs/visuals/README.md) includes licensing, offline assets and generation prompts.
+
 ## What can my method do?
 
 [Try the fictional account in English](https://frank-authguidance.azurewebsites.net/checker.html?example) · [Methoden auf Deutsch prüfen](https://frank-authguidance.azurewebsites.net/checker.html?example&lang=de) · [Compare a hardware profile](https://frank-authguidance.azurewebsites.net/checker.html?example&scenario=hardware)
@@ -50,3 +54,5 @@ For the original single-app B1 design, transfer this source ZIP to the deploymen
 ## License
 
 The project's original code, text and artwork are provided under the [MIT License](LICENSE), to the extent rights can be granted. Manrope is distributed under its [SIL Open Font License](assets/fonts/OFL.txt). External documentation, linked services, product names and brand marks belong to their respective owners. The project includes no third-party product screenshots.
+
+[Compare the three Azure hosting designs and their limitations](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-en.html) · [Architekturvergleich auf Deutsch](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-de.html)
