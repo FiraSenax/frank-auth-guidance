@@ -51,7 +51,23 @@ for lang in ('de','en'):
         assert term in text
 if len(sys.argv)>1:
     with zipfile.ZipFile(sys.argv[1]) as z:
-        for directory in ('visuals','architecture','method-cards','methods'):
+        for directory in ('visuals','architecture','method-cards','methods','rollout'):
             for f in (root/'assets'/directory).glob('*'):
                 assert z.read('public/'+f.relative_to(root).as_posix())==f.read_bytes(),f
+if len(sys.argv)>2:
+    with zipfile.ZipFile(sys.argv[1]) as app, zipfile.ZipFile(sys.argv[2]) as site:
+        public={name.removeprefix('public/') for name in app.namelist() if name.startswith('public/') and not name.endswith('/')}
+        assert {file.filename for file in site.infolist() if not file.is_dir()}==public
+        pages=set(path.name for path in root.glob('*.html'))
+        for name in public:
+            data=site.read(name)
+            if name in pages:
+                assert b'<html lang="en" data-static-demo>' in data, name
+            else:
+                assert data==app.read('public/'+name),name
+        assert b'https://frank-authguidance-proof.azurewebsites.net/checker.html' in site.read('index.html')
+        evidence=json.loads(site.read('assets/readiness-profiles.json'))
+        for profile in evidence['profiles']:
+            assert len(profile['checks'])==len(set(profile['checks']))
+            assert set(profile['checks'])<=set(evidence['checks'])
 print('Verified all art, both offline galleries, generated diagrams and selection of the four PRA methods.')

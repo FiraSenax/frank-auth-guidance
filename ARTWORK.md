@@ -74,3 +74,7 @@ The following six images were created with the built-in image generation tool. T
 ## Method photography and architecture
 
 The [visual guide](docs/visuals/README.md) includes an individual image for each of the eleven supported method and recovery records, as well as a visual model of the shared Azure hosting plan. It includes a printable sheet for each of the four setup guides and two diagrams tracing access and hosting. The diagrams are code-drawn. [Read the full prompts for the new illustrations](docs/visuals/PROMPTS.md).
+
+## Rollout rehearsal edition
+
+The seven original images in [the rollout collection](assets/rollout) illustrate the Windows policy, Mac migration, existing Authenticator account, hands-on key test and sync-provider recovery chain. The cover and alternate workplace image are included. [Image generation prompts](docs/visuals/ROLLOUT-PROMPTS.md).

@@ -1,5 +1,15 @@
 # Authguidance by frank.cloud
 
+[English field report](https://frank.cloud/blog/two-entra-apps-passkey-rollout) · [Try the older Phone Sign-in case](https://frank-authguidance.azurewebsites.net/checker.html?example&scenario=phone-signin) · [Static webspace ZIP](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-static.zip)
+
+### Where to run it
+
+For ordinary HTTPS hosting, upload the contents of the static ZIP. Build it locally with `bash tools/package-static.sh`. The static copy explicitly uses fictional data, including on hosts with a single-page fallback. It also offers links to the two separately hosted pilot apps. No client secret, signed-in session or server runtime is needed for the static guide.
+
+For live account results, use the .NET adapter and the two Entra app registrations. The frank.cloud F1 deployment federates a different managed identity into each registration. On a conventional server, keep a confidential backend’s secret or certificate private key in the server’s protected credential store outside the web root. The registration’s client ID can be public.
+
+The [hosting comparison](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-en.html) covers plain webspace, the live F1 pilot, the Medium and Best reference designs and a wave-size calculator. [Example evidence profiles](assets/readiness-profiles.json) configure manual workforce, privileged and FIPS readiness reviews. Use [the policy lab](https://frank-authguidance.azurewebsites.net/compare.html?review=fips#critical) to try them. Entra authentication strengths and the deployed method profile control the live access test.
+
 An open-source field guide for teams migrating a Microsoft Entra organization to phishing-resistant authentication. The playbook helps a rollout owner plan waves and decide when to enforce. The setup guides and optional sign-in checker help the people in each wave enroll, test and recover.
 
 ## Try the paired pilot
@@ -14,7 +24,7 @@ The [default profile](profiles/phishing-resistant.json) matches the built-in phi
 
 ## Visual guide
 
-Explore the [illustrated gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html) or the [German gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/de.html). Four method sheets explain Windows Hello for Business, macOS Platform SSO with Secure Enclave, the mobile passkey and a FIDO2 security key. Two architecture diagrams show the sign-in flow and the Azure hosting resources. [Download the image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-visuals.zip) for editable SVG diagrams and large PNGs. The [artwork index](docs/visuals/README.md) includes licensing, offline assets and generation prompts.
+Explore the [illustrated gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html) or the [German gallery](https://frank-authguidance.azurewebsites.net/assets/visuals/de.html). Four method sheets explain Windows Hello for Business, macOS Platform SSO with Secure Enclave, the mobile passkey and a FIDO2 security key. Two architecture diagrams show the sign-in flow and the Azure hosting resources. [Download the image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.2.0/authguidance-visuals.zip) for editable SVG diagrams and large PNGs. The [artwork index](docs/visuals/README.md) includes licensing, offline assets and generation prompts.
 
 ## What can my method do?
 

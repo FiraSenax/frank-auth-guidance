@@ -12,7 +12,7 @@
   const json = value => JSON.stringify(value, null, 2) + "\n";
   const form=by("profile-builder");
   try {
-    const api=location.protocol==="file:" ? null : await fetch("api/config", {cache:"no-store"});
+    const api=(location.protocol==="file:" || document.documentElement.hasAttribute("data-static-demo")) ? null : await fetch("api/config", {cache:"no-store"});
     const cfg=api?.ok ? await api.json() : null;
     const profile=cfg?.profile || await get("assets/method-profile.json");
     if (!Array.isArray(profile.visibleMethods)) throw new Error();

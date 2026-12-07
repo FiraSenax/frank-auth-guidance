@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <meta name="description" content="Compare MFA and phishing-resistant authentication strengths across two Entra apps and a policy plan.">
   <title>Policy lab · Authguidance · frank.cloud</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="assets/pilot.css">
   <link rel="stylesheet" href="assets/studio.css">
   <script src="assets/profile.js" defer></script>
+  <script src="assets/readiness-review.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -60,6 +61,16 @@
     <p>The comparison plan runs in report-only beside the two enabled policies. A report-only success describes the evaluation of that rule. Enforcement comes from the enabled policy. What If predicts targeting for a supplied scenario. Use the actual sign-in record to verify the matching policy and rule by their IDs. For a future <a href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/how-to-migrate-conditional-access-policy-plan">migration</a>, review both configurations, test positive and negative cases, then verify enforcement before retiring the sources.</p></section>
     <section><h2>Try the comparison in your own tenant</h2><p>Use the <a href="azure/PILOT.md">two-app F1 runbook</a> for two dedicated identities, per-user consent and a report-only plan. The separate <a href="azure.html">single-app deployment</a> includes the optional context check and paid hosting options.</p><p><a href="checker.html">Open the sign-in check →</a></p></section>
   </div>
+<section class="wrap comparison" id="critical">
+  <h2>Which evidence does this workload require?</h2>
+  <p>Choose a proposed use case. Record what you can substantiate for one account, key and target application. A larger employer may use different profiles for its workforce and a small privileged group.</p>
+  <div class="readiness-review">
+    <form hidden><label class="select-label" for="review-profile">Example readiness profile<select id="review-profile"></select></label>
+    <div id="review-fields"></div></form><output aria-live="polite"></output>
+  </div>
+  <p>These are manual, browser-local review notes. App B independently enforces the Entra policy assigned to it. An AAGUID and a successful sign-in do not establish firmware, approved mode or FIPS validation. For example, NIST certificate 5291 covers a named YubiKey cryptographic module at FIPS 140-3 Level 2 under the listed conditions. Check the certificate and Security Policy for the device actually under review.</p>
+  <p><a href="https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5291">Example NIST certificate</a> · <a href="https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules/search">Official CMVP register</a> · <a href="assets/readiness-profiles.json" download>Download the evidence profile definitions</a></p>
+</section>
 </main>
   <footer class="site-foot"><div class="wrap foot-inner">
     <a class="wordmark" href="https://frank.cloud/">frank<span>.</span>cloud</a>

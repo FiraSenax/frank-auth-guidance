@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "registration": "App A shows a registration that fits the proposed method profile.",
+    "policy": "The intended policy succeeded for the matching app B sign-in event.",
+    "keyModel": "The physical key and its attested model match the deployment’s approved list.",
+    "freshUse": "Authentication Details or an independently observed sign-in documents use of the intended method in this test. A previously satisfied claim leaves this check open.",
+    "recovery": "A separately held, eligible recovery credential has been tested.",
+    "cmvp": "The applicable standard, level and current CMVP certificate entry have been checked for the exact module.",
+    "version": "The deployed hardware revision, firmware and operating environment match the certificate and Security Policy.",
+    "mode": "The operator has verified the required initialization, approved mode and service against the module’s Security Policy."
+  },
+  "profiles": [
+    {"id":"workforce","label":"Workforce · phishing-resistant MFA","checks":["registration","policy"]},
+    {"id":"privileged","label":"Privileged account · approved hardware","checks":["registration","keyModel","freshUse","policy","recovery"]},
+    {"id":"fips","label":"Regulated workload · hardware and FIPS evidence","checks":["registration","keyModel","cmvp","version","mode","freshUse","policy","recovery"]}
+  ]
+}
