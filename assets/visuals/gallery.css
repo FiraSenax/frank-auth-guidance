@@ -18,3 +18,6 @@ footer{margin-top:48px;padding:24px 0;background:white;border-top:1px solid var(
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .hero .actions .cta{font-size:.92rem;padding:.65rem .95rem}
 .tile img,.drawing img{height:auto}
+
+.hosting-layout{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(16px,3vw,40px);align-items:start}.hosting-layout figure{margin:0}.hosting-layout img{width:100%;height:auto;display:block}.hosting-layout figcaption{margin-top:.65rem}.hosting-tier{border-bottom:1px solid var(--line);padding-bottom:2rem}.hosting-tier h3{margin:.2rem 0;font-size:1.08rem}.hosting-tier p{margin:0 0 .9rem}.hosting-tier .intro{margin-bottom:1rem}
+@media(max-width:850px){.hosting-layout{grid-template-columns:1fr}}

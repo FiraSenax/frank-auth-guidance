@@ -14,11 +14,11 @@ def generated():
     return sorted([*root.glob('assets/architecture/*.svg'),*root.glob('assets/method-cards/*.svg'),*root.glob('assets/visuals/*.svg'),*root.glob('assets/visuals/*.html')])
 def hashes():return {f:hashlib.sha256(f.read_bytes()).digest() for f in generated()}
 before=hashes()
-for script in ('draw-architecture','draw-method-cards','draw-method-index','build-visual-gallery'):
+for script in ('draw-architecture','draw-method-cards','draw-method-index','draw-hosting-options','build-visual-gallery'):
     subprocess.run([sys.executable,str(root/'tools'/(script+'.py'))],check=True)
 assert hashes()==before
 svgs=[f for f in generated() if f.suffix=='.svg']
-assert len(svgs)==14
+assert len(svgs)==22
 for file in svgs:
     view=ET.parse(file).getroot()
     assert view.get('role')=='img' and view.find('{*}title').text and view.find('{*}desc').text
@@ -40,6 +40,12 @@ class Links(HTMLParser):
         if tag=='img':assert item.get('alt')
 for f in root.glob('assets/visuals/*.html'):
     parser=Links();parser.source=f;parser.feed(f.read_text())
+for lang in ('de','en'):
+    text=(root/f'assets/visuals/hosting-{lang}.html').read_text()
+    for part in ('f1','medium','best'):
+        assert f'id="{part}"' in text and f'hosting-{part}-{lang}.svg' in text
+    for term in ('X-Azure-FDID','AzureFrontDoor.Backend','Private Link','P1v3','UserAuthenticationMethod.Read','SCM'):
+        assert term in text
 if len(sys.argv)>1:
     with zipfile.ZipFile(sys.argv[1]) as z:
         for directory in ('visuals','architecture','method-cards','methods'):

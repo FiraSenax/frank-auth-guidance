@@ -22,14 +22,19 @@ The separate hardware-only profile is an example. The diagram of B depicts the b
 
 **Implementation and references.** [Hosting template](../../azure/pilot.bicep) · [Registration and configuration checks](../../azure/Configure-Pair.ps1) · [Report-only plan](../../azure/Compare-Plan.ps1) · [Microsoft Graph method inventory](https://learn.microsoft.com/en-us/graph/api/authentication-list-methods?view=graph-rest-1.0) · [Microsoft Entra authentication strengths](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths) · [Federated credentials](https://learn.microsoft.com/en-us/entra/msidweb/authentication/certificateless)
 
+## F1, Medium Security and Best Security
+
+[English comparison](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-en.html) · [Deutscher Architekturvergleich](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-de.html). Only the free F1 profile is deployed. The two proposals keep the same applications and sign-in policies. Medium uses a restricted public origin, Front Door Standard and one B1 worker. Best uses Front Door Premium with managed WAF, Private Link on each origin, disabled public ingress and a zone-redundant Premium v3 plan. It requires a private SCM path and shared per-app state before adding workers. All three are single-region designs. Separate diagrams and a comparison poster are in the full image pack.
+
 ## Reuse and build
 
 The release ZIP contains the original PNG illustrations, optimized WebP images, both language editions of each diagram and method sheet as self-contained SVGs, and matching large PNGs. The local gallery runs by opening its HTML file. The published guide and code links need internet access. Include the supplied MIT license when sharing the assets. The unbranded, AI-generated method images are illustrative. Any depicted interface is fictional. Product names belong to their owners.
 
-Run these three drawing scripts and the gallery generator from the repository root with Python 3. They use the standard library and avoid external fonts or image services. Each method SVG embeds its own WebP for portability. The hosted gallery opens raster previews that work with the pilot’s same-origin image policy. Choose the SVG download for the editable file.
+Run the drawing scripts and the gallery generator from the repository root with Python 3. They use the standard library and avoid external fonts or image services. Each method SVG embeds its own WebP for portability. The hosted gallery opens raster previews that work with the pilot’s same-origin image policy. Choose the SVG download for the editable file.
 
 ```sh
 python3 tools/draw-architecture.py
+python3 tools/draw-hosting-options.py
 python3 tools/draw-method-cards.py
 python3 tools/draw-method-index.py
 python3 tools/build-visual-gallery.py

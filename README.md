@@ -54,3 +54,5 @@ For the original single-app B1 design, transfer this source ZIP to the deploymen
 ## License
 
 The project's original code, text and artwork are provided under the [MIT License](LICENSE), to the extent rights can be granted. Manrope is distributed under its [SIL Open Font License](assets/fonts/OFL.txt). External documentation, linked services, product names and brand marks belong to their respective owners. The project includes no third-party product screenshots.
+
+[Compare the three Azure hosting designs and their limitations](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-en.html) · [Architekturvergleich auf Deutsch](https://frank-authguidance.azurewebsites.net/assets/visuals/hosting-de.html)
