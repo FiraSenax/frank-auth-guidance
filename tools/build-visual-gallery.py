@@ -6,7 +6,7 @@ from html import escape as E
 root=Path(__file__).resolve().parents[1]
 folder=root/'assets/visuals'
 items=json.loads((folder/'catalog.json').read_text())
-package='https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.4.0/authguidance-visuals.zip'
+package='https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.5.0/authguidance-visuals.zip'
 check='../../checker.html'
 hero='Authentication in pictures'
 images='Method cards'
@@ -16,8 +16,8 @@ nav=f'<a href="#methods">{images}</a><a href="#architecture">{arch}</a><a href="
 html=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>{hero} · frank.cloud</title><link rel="icon" href="../mark.svg"><link rel="stylesheet" href="gallery.css"></head><body>
 <a class="skip" href="#main">Skip to content</a><header><div class="wrap mast"><div class="tagline"><a class="brand" href="../../index.html">frank<i>.</i>cloud</a><span>Authguidance</span></div><nav class="links" aria-label="Navigation"><a href="{check}">Checker</a><a href="../../azure.html">Azure</a></nav></div></header>
 <main id="main" class="wrap"><section class="hero"><div class="hero-copy"><p class="kicker">Microsoft Entra ID  /  Authguidance</p><h1>{hero}</h1><p class="lead">See how four phishing-resistant methods work, then follow a sign-in through Entra and the two Azure web apps.</p><div class="actions"><a class="cta" href="{package}">Download the image pack ↓</a><a class="link-light" href="#architecture">{arch} ↓</a></div></div><div class="hero-art"><img src="../architecture/azure-studio.webp" alt="Concept model of two workloads on one shared base." fetchpriority="high"></div></section>
-<nav class="local" aria-label="On this page">{nav}</nav><section id="methods" class="section"><p class="kicker">01 / Microsoft Entra ID</p><h2>{images}</h2><p class="intro">Each sheet explains local verification, the credential and eligibility for the live pilot or the example restricted to approved hardware models.</p><div class="method-grid">"""
-compact='https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.4.0/authguidance-methods.zip'
+<nav class="local" aria-label="On this page">{nav}</nav><section id="methods" class="section"><p class="kicker">01 / Microsoft Entra ID</p><h2>{images}</h2><p class="intro">Each sheet explains local verification, the credential and eligibility for the built-in strength or the example restricted to approved hardware models.</p><div class="method-grid">"""
+compact='https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.5.0/authguidance-methods.zip'
 sheetitems=[(m['id'],m['title']["en"],m['caption']["en"],f'../method-cards/{m["id"]}-en',880) for m in items[:4]]
 sheetitems.append(('overview','Four sign-in methods','Windows Hello for Business, macOS Platform SSO with Secure Enclave, a mobile Authenticator passkey and a FIDO2 security key.',f'four-methods-en',1024))
 for k,title,caption,asset,height in sheetitems:
@@ -55,6 +55,6 @@ editions = [
 edition_html=f'<section class="section" id="editions"><h2>Image editions</h2><p class="intro">Use these editions of the frank.cloud artwork for your own guide. The rollout pack includes all seven new original illustrations.</p><div class="edition-grid">'
 for asset,title,desc in editions:
     edition_html+=f'<figure><img src="../{asset}" width="1536" height="1024" loading="lazy" alt="{E(desc)}"><figcaption><strong>{E(title)}</strong> · <a href="../{asset}" download>WebP ↓</a></figcaption></figure>'
-edition_html+='</div><p><a href="https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.4.0/authguidance-rollout-images.zip">'+'Download the seven rollout illustrations'+' ↓</a></p></section>'
+edition_html+='</div><p><a href="https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.5.0/authguidance-rollout-images.zip">'+'Download the seven rollout illustrations'+' ↓</a></p></section>'
 html=html.replace('</main>',edition_html+'</main>').replace('</nav><section id="methods"',f'<a href="#editions">Image editions</a></nav><section id="methods"')
 (folder/('index.html')).write_text(html)

@@ -93,7 +93,7 @@ def azure():
     s+=t(89,381,'West Europe',18,muted,500)
     s+=box(86,411,474,319,white,'#b7d1e5')+glyph('layers',107,427,blue,.83)
     s+=tag(150,449,'APP SERVICE PLAN',blue)+t(111,486,'Free F1  /  Linux',28,ink,700)
-    for y,k,col,tint,hname in [(509,'A',blue,'#ebf3ff','frank-authguidance'),(623,'B',violet,'#f2edfc','frank-authguidance-proof')]:
+    for y,k,col,tint,hname in [(509,'A',blue,'#ebf3ff','App A · Method guide'),(623,'B',violet,'#f2edfc','App B · Access test')]:
         s+=box(111,y,423,85,tint,r=12)+mark(141,y+41,k,col)+t(173,y+37,hname,22,ink,700,'letter-spacing="-.4"')+t(173,y+64,'Web App   ·   .NET 10',18,muted)
     s+=tag(610,452,'HOST IDENTITIES',teal)
     s+=t(610,483,'User-assigned',21,muted,500)
@@ -101,7 +101,7 @@ def azure():
         s+=arrow(536,y+43,600,y+43,col)+box(607,y,299,85,white,'#c1d6dc',r=12)
         s+=glyph('id',623,y+23,col,.9)+t(673,y+37,'Managed Identity',21,ink,700)+t(673,y+64,'Host '+letter,18,muted)
     s+=box(1031,263,509,499,'#eae6f8','#cfc3e6')+glyph('policy',1055,288,violet)
-    s+=tag(1107,306,'MICROSOFT ENTRA ID',violet)+t(1058,352,'Tenant frank.cloud',33,ink,700,'letter-spacing="-1"')
+    s+=tag(1107,306,'MICROSOFT ENTRA ID',violet)+t(1058,352,'Organization tenant',33,ink,700,'letter-spacing="-1"')
     s+=t(1059,381,'Two single-tenant applications',18,muted)
     s+=tag(1059,452,'APP REGISTRATIONS',violet)
     s+=t(1059,483,'One audience per app',21,muted)

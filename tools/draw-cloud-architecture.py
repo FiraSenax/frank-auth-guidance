@@ -19,7 +19,7 @@ INK, MUTED = "#122c42", "#3f596b"
 BLUE, PURPLE, TEAL = "#006c9c", "#655098", "#007267"
 EN = "https://learn.microsoft.com/en-us/entra/architecture/architecture-icons"
 AZ = "https://learn.microsoft.com/en-us/azure/architecture/icons/"
-PACK = "https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.4.0/authguidance-architecture.zip"
+PACK = "https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.5.0/authguidance-architecture.zip"
 VIEWS = ("rebuild", "access", "f1", "medium", "best", "compare")
 
 
@@ -124,10 +124,10 @@ def diagram_info(view):
                     "Reconstructed from the build kit"),
         "access": ("Two apps, two access decisions",
                    "Follow the same employee through two Entra registrations and two Conditional Access policies.",
-                   "Live policy model · frank.cloud"),
-        "f1": ("The live Azure F1 pilot",
+                   "Entra policy design"),
+        "f1": ("The two-app F1 template",
                "Two public App Service sites share compute. Each site has its own identity and registration.",
-               "Deployed · West Europe"),
+               "Example region · West Europe"),
         "medium": ("Medium Security",
                    "Front Door Standard filters HTTP traffic before it reaches two restricted public origins.",
                    "Reference design"),
@@ -136,7 +136,7 @@ def diagram_info(view):
                  "Reference design"),
         "compare": ("Where does each request enter?",
                     "Compare the public entry point, origin exposure and compute in the three frank.cloud options.",
-                    "One live pilot · two designs"),
+                    "Three hosting designs"),
     }[view]
 
 
@@ -255,7 +255,7 @@ def compare():
     for x,label in columns:
         s+=text(x,352,label,19,MUTED,700)
     for i,(name,stage,entry,protection,capacity,edge_icon) in enumerate([
-        ("Free F1","Live pilot","Direct HTTPS","Public Azure hostname","Free F1","browser"),
+        ("Free F1","Build kit","Direct HTTPS","Public Azure hostname","Free F1","browser"),
         ("Medium Security","Design","Front Door Standard","Service tag + profile ID","B1 · 1 worker","frontdoor"),
         ("Best Security","Design","Front Door Premium","Two private origins","P1v3 · 2+ workers","frontdoor")]):
         y=377+i*116

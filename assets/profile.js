@@ -17,8 +17,12 @@
     const profile=cfg?.profile || await get("assets/method-profile.json");
     if (!Array.isArray(profile.visibleMethods)) throw new Error();
     for (const el of document.querySelectorAll("[data-method]")) quiet(el,profile.visibleMethods.includes(el.dataset.method));
-    const b=by("test-link");
-    if (b && cfg?.live && cfg.role === "guide" && cfg.peer) b.href=new URL("/checker.html",cfg.peer).href;
+    const inventory = by("inventory-link"), proof = by("test-link");
+    if (inventory && proof && cfg?.live && cfg.peer && ["guide", "proof"].includes(cfg.role)) {
+      const peerChecker = new URL("/checker.html", cfg.peer).href;
+      inventory.href = cfg.role === "guide" ? "checker.html" : peerChecker;
+      proof.href = cfg.role === "proof" ? "checker.html" : peerChecker;
+    }
     if (profile.target==="securityKeys"){
       for (const el of document.querySelectorAll("[data-proofname]")) el.textContent="Approved FIDO2 key models";
       if(by("guide-notice")) by("guide-notice").textContent="This deployment limits the test to approved FIDO2 key models. Check the model list with your operator before enrolling.";

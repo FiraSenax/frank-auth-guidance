@@ -10,7 +10,9 @@ Start here after extracting `authguidance-build-kit.zip`. Run the commands from 
 
 ## Run the static website
 
-You need Bash, Python 3, `zip` and `unzip`. A static HTTPS web host can serve the resulting files directly. To try it locally, use a fresh preview directory.
+Download the [ready-to-use static guide](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.5.0/authguidance-static.zip) and extract it. Open `index.html` to try the sample accounts. For the profile editor and evidence checklist, run `python3 -m http.server 8080 --bind 127.0.0.1` from that folder and open `http://127.0.0.1:8080/`. Ordinary HTTPS hosting can serve the same files.
+
+To rebuild the ZIP from source, use Bash, Python 3, `zip` and `unzip`.
 
 ```sh
 bash tools/package-static.sh
@@ -18,7 +20,7 @@ unzip -q build/authguidance-static.zip -d build/static-preview
 python3 -m http.server 8080 --bind 127.0.0.1 --directory build/static-preview
 ```
 
-Open `http://127.0.0.1:8080/checker.html?example&scenario=phone-signin`. Follow the link to the same fictional phone after passkey enrollment. To publish your own copy, upload the contents of `build/static-preview/` to your HTTPS document root. This version works without .NET, an Entra tenant or a client secret. The links labelled App A and App B in the distributed static copy point to the frank.cloud pilot. Update those links in `tools/package-static.sh` for your own paired deployment.
+Open `http://127.0.0.1:8080/checker.html?example&scenario=phone-signin`. Follow the link to the same fictional phone after passkey enrollment. To publish your own copy, upload the contents of `build/static-preview/` to your HTTPS document root. The static copy uses fictional accounts. The App A and App B examples stay within the guide. To test a real employee sign-in, deploy the optional pair in your own tenant using the instructions below.
 
 ## Build the live application
 
@@ -44,13 +46,13 @@ Open `http://127.0.0.1:5080/api/config` and check that `live` is `false`. Open `
 ## Choose a profile and connect your tenant
 
 1. Start with `profiles/phishing-resistant.json`. The example `profiles/security-keys.json` narrows eligibility to approved FIDO2 models. Compare them in the guide's **Policy lab → Profile studio**. Save the selected JSON as `assets/method-profile.json` before provisioning and building. Display filters control what people see. The target and allowed model IDs determine what the operator must configure on B.
-2. Follow `azure/PILOT.md` from the start. The F1 template provisions two sites and two managed identities. `azure/Configure-Pair.ps1` creates the corresponding app registrations, assigns the pilot user, targets the two policies and checks the configuration. The profile digest binds the build to the verified configuration. The live frank.cloud example uses the built-in phishing-resistant strength.
+2. Follow `azure/PILOT.md` from the start. The F1 template provisions two sites and two managed identities. `azure/Configure-Pair.ps1` creates the corresponding app registrations, assigns the pilot user, targets the two policies and checks the configuration. The profile digest binds the build to the verified configuration. The default profile uses the built-in phishing-resistant MFA strength.
 3. Deploy your private ZIP to both sites. Each uses its own app ID, callback URL, federated credential and session. A requires baseline MFA and requests delegated `UserAuthenticationMethod.Read`. B requires the target strength. It has no method inventory grant. A person who still uses Authenticator Phone Sign-in can therefore open A to find the enrollment instructions.
 4. Sign in to A and B as the assigned pilot user. In B, save the request reference and UTC time. An authorized operator can check the applied policy and authentication details in the Entra sign-in log. A matching registration in A is a candidate. The sign-in to B tests the policy on that device and session.
 
 The runbook covers verification and cleanup. `azure/Compare-Plan.ps1` optionally creates a comparison plan with two report-only rules. The two enabled standalone policies supply enforcement in this pilot. The article explains how to select evidence for privileged and FIPS-scoped use cases.
 
-[Paired pilot runbook](https://github.com/FiraSenax/frank-auth-guidance/blob/v1.4.0/azure/PILOT.md) · [Rollout field report](https://frank.cloud/blog/two-entra-apps-passkey-rollout) · [Architecture diagrams](https://frank-authguidance.azurewebsites.net/assets/visuals/architecture-en.html)
+[Paired pilot runbook](https://github.com/FiraSenax/frank-auth-guidance/blob/v1.5.0/azure/PILOT.md) · [Rollout field report](https://frank.cloud/blog/two-entra-apps-passkey-rollout) · [Download the architecture diagrams](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.5.0/authguidance-architecture.zip)
 
 ## Share a build kit
 

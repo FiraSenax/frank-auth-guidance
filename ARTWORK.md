@@ -81,4 +81,4 @@ The seven original images in [the rollout collection](assets/rollout) illustrate
 
 ## Microsoft architecture diagrams
 
-The service symbols in the six [architecture views](https://frank-authguidance.azurewebsites.net/assets/visuals/architecture-en.html) come from Microsoft's Azure and Entra architecture collections. Microsoft retains the rights to its symbols. The diagram layout, connections and descriptions were authored for frank.cloud. [Original files and source manifest](tools/architecture-icons/) · [Icon terms](tools/architecture-icons/NOTICE.md).
+The service symbols in the six [architecture views](assets/visuals/architecture-en.html) come from Microsoft's Azure and Entra architecture collections. Microsoft retains the rights to its symbols. The diagram layout, connections and descriptions were authored for frank.cloud. [Original files and source manifest](tools/architecture-icons/) · [Icon terms](tools/architecture-icons/NOTICE.md).

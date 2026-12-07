@@ -81,7 +81,7 @@ assert len(blueprints)==6
 for blueprint in blueprints:
     add('png/blueprints/'+blueprint.stem+'.png',png(ns.renders/'blueprints'/(blueprint.stem+'.png')))
 add('MICROSOFT-ICONS.md',root/'tools/architecture-icons/NOTICE.md')
-add('README.txt', b'Authguidance image pack\n\nOpen guide/assets/visuals/index.html in a browser. Images and charts work offline. The live pilot and online documentation require internet access.\n\noriginals/ contains the original method, hosting and rollout illustrations. png/ contains large English method sheets and architecture diagrams. guide/ contains the static website, editable SVGs and optimized WebP files. The seven rollout images are under originals/rollout/.\n\nThe images are illustrative. F1 shows the live pilot. Medium and Best are reference designs. See MICROSOFT-ICONS.md for Microsoft service symbols, LICENSE for project assets, the OFL in guide/assets/fonts for Manrope and PROMPTS.md for image credits.\n')
+add('README.txt', b'Authguidance image pack\n\nOpen guide/assets/visuals/index.html in a browser. Images and charts work offline. The included guide uses sample accounts. External documentation requires internet access.\n\noriginals/ contains the original method, hosting and rollout illustrations. png/ contains large English method sheets and architecture diagrams. guide/ contains the static website, editable SVGs and optimized WebP files. The seven rollout images are under originals/rollout/.\n\nThe images are illustrative. F1 shows the build-kit template. Medium and Best are reference designs. See MICROSOFT-ICONS.md for Microsoft service symbols, LICENSE for project assets, the OFL in guide/assets/fonts for Manrope and PROMPTS.md for image credits.\n')
 write('authguidance-visuals.zip')
 
 destinations.clear()
@@ -96,7 +96,7 @@ destinations.clear()
 add('LICENSE',root/'LICENSE')
 add('MICROSOFT-ICONS.md',root/'tools/architecture-icons/NOTICE.md')
 add('README.txt',('Authguidance architecture diagrams\n\n'
-    'rebuild shows the sanitized source reconstruction. access and f1 show the frank.cloud pilot. '
+    'rebuild shows the sanitized source reconstruction. access and f1 show the two-app template. '
     'medium and best illustrate proposed deployments. compare places the three hosting choices side by side.\n'
     'svg/ contains portable editable vectors. png/ contains 3200 x 2000 exports. webp/ contains web previews.\n'
     'Microsoft retains the rights to its icons. See MICROSOFT-ICONS.md for sources and terms.\n').encode())
