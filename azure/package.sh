@@ -16,6 +16,10 @@ mkdir -p "$stage/app/public/assets/fonts" "$stage/app/public/azure" "$stage/app/
 public_files=(
   index.html guides.html checker.html azure.html front-door.html migration.html compare.html
   README.md LICENSE ARTWORK.md azure/README.md server/README.md azure/PILOT.md
+  assets/architecture/access-{de,en}.svg assets/architecture/azure-{de,en}.svg assets/architecture/azure-studio.webp
+  assets/method-cards/{windows,mac,phone,key}-{de,en}.svg
+  assets/methods/{windows,mac,phone,key,push,password,sms,totp,oath-token,recovery-email,tap}.webp
+  assets/visuals/{index.html,de.html,gallery.css,catalog.json,four-methods-de.svg,four-methods-en.svg}
   assets/workday.webp assets/prism-key.webp assets/prism-proof.webp assets/prism-windows.webp assets/prism-mac.webp assets/prism-phone.webp assets/studio.css
   assets/key-study.webp assets/edge-study.webp assets/methods-study.webp assets/rollout-study.webp
   assets/pilot.css assets/model.css assets/method-profile.json assets/hardware-catalog.json assets/profile.js
@@ -23,6 +27,7 @@ public_files=(
   assets/touch.webp assets/backup.webp assets/fonts/manrope-variable.ttf assets/fonts/OFL.txt
 )
 for asset in "${public_files[@]}"; do
+  mkdir -p "$stage/app/public/$(dirname "$asset")"
   cp "$project_root/$asset" "$stage/app/public/$asset"
 done
 

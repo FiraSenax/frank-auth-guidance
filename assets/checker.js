@@ -31,8 +31,10 @@ function methodList(methods, keysOnly) {
     const assurance=Object.hasOwn(assuranceName,m.assurance)?m.assurance:"unknown";
     const row=element("li",null,"method-result "+assurance);
     const head=element("div",null,"method-head");
-    if(["windows","mac","phone","key"].includes(m.kind)){
-      const image=element("img");image.src="assets/prism-"+m.kind+".webp";image.alt="";image.width=60;image.height=54;head.append(image);
+    const picture=m.kind==="key" && keysOnly && m.fit==="candidate" ? "key" :
+      (Object.hasOwn(methodPicture,m.name) ? methodPicture[m.name] : null);
+    if(picture){
+      const image=element("img");image.src="assets/methods/"+picture+".webp";image.alt="";image.width=60;image.height=54;head.append(image);
     }
     const caption=element("div");
     caption.append(element("span",assuranceName[assurance],"assurance"),element("h4",title+(m.count>1?" × "+m.count:"")));

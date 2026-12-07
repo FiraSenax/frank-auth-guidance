@@ -41,7 +41,7 @@
       const title=by("outcome-title"),method=by("hello-outcome"),key=by("key-outcome"),other=by("unknown-outcome");
       title.textContent=isKey ? "Approved key models" : "Phishing-resistant MFA";
       by("target-display").textContent=isKey?"Custom strength · FIDO2 + model list":"Built-in strength · Microsoft Entra";
-      by("profile-result").src="assets/"+(isKey?"prism-key":"prism-windows")+".webp";
+      by("profile-result").src="assets/methods/"+(isKey?"key":"windows")+".webp";
       method.textContent=isKey?"Outside target":checked.includes("windows")?"Candidate":"Hidden in guide";
       key.textContent=!isKey ? checked.includes("key")?"Candidate":"Hidden in guide" : checked.includes("fa2b99dc-9e39-4257-8f92-4a30d23c4118")?"Candidate":"Outside target";
       other.textContent=isKey?"Unknown":checked.includes("key")?"Candidate":"Hidden in guide";

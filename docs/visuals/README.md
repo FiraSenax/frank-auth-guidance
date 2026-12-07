@@ -1,0 +1,40 @@
+# Images and architecture diagrams
+
+[Open the gallery in English](https://frank-authguidance.azurewebsites.net/assets/visuals/index.html) · [Deutsche Bildergalerie](https://frank-authguidance.azurewebsites.net/assets/visuals/de.html) · [Download the complete image pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-visuals.zip)
+
+## Four illustrated setup guides
+
+| Guide | Photograph | Method sheet | Methodenkarte |
+| --- | --- | --- | --- |
+| Windows Hello for Business | [WebP](../../assets/methods/windows.webp) | [English SVG](../../assets/method-cards/windows-en.svg) | [Deutsch SVG](../../assets/method-cards/windows-de.svg) |
+| Platform SSO on macOS with Secure Enclave | [WebP](../../assets/methods/mac.webp) | [English SVG](../../assets/method-cards/mac-en.svg) | [Deutsch SVG](../../assets/method-cards/mac-de.svg) |
+| Mobile passkey in Microsoft Authenticator | [WebP](../../assets/methods/phone.webp) | [English SVG](../../assets/method-cards/phone-en.svg) | [Deutsch SVG](../../assets/method-cards/phone-de.svg) |
+| FIDO2 security key | [WebP](../../assets/methods/key.webp) | [English SVG](../../assets/method-cards/key-en.svg) | [Deutsch SVG](../../assets/method-cards/key-de.svg) |
+
+The two [overview sheets](../../assets/visuals/) put all four methods on one page. The signed-in checker only illustrates a generic FIDO2 registration with a physical key when the hardware profile reports a candidate for its verified model selection. Unknown records have no picture. The art library covers seven further records for ordinary sign-in, setup or recovery. The [catalog](../../assets/visuals/catalog.json) gives the Graph record label and a description in each language.
+
+## Two views of the same pilot
+
+- [Sign-in and Conditional Access · EN](../../assets/architecture/access-en.svg) / [DE](../../assets/architecture/access-de.svg). Read each lane from the assigned user to Entra’s policy decision and the app’s signed-in view. A calls Microsoft Graph with the delegated own-user permission. B has no inventory access. A user can open B from A for a separate sign-in. These are logical steps. OIDC includes browser redirects and a server-side code exchange.
+- [Azure App Service and identity federation · EN](../../assets/architecture/azure-en.svg) / [DE](../../assets/architecture/azure-de.svg). Both sites share a Linux Free F1 plan in West Europe. Each site has its own user-assigned managed identity. Each registration in the tenant trusts only the corresponding identity as a client credential. The generated blue and violet studio model is an editorial illustration.
+
+The separate hardware-only profile is an example. The diagram of B depicts the built-in phishing-resistant MFA strength in the live pilot. The only enforcement shown comes from the two enabled standalone policies. The comparison plan contains two report-only rules. The images reveal no account registrations, private deployment identifiers or actual sign-in events.
+
+**Implementation and references.** [Hosting template](../../azure/pilot.bicep) · [Registration and configuration checks](../../azure/Configure-Pair.ps1) · [Report-only plan](../../azure/Compare-Plan.ps1) · [Microsoft Graph method inventory](https://learn.microsoft.com/en-us/graph/api/authentication-list-methods?view=graph-rest-1.0) · [Microsoft Entra authentication strengths](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths) · [Federated credentials](https://learn.microsoft.com/en-us/entra/msidweb/authentication/certificateless)
+
+## Reuse and build
+
+The release ZIP contains the original PNG illustrations, optimized WebP images, both language editions of each diagram and method sheet as self-contained SVGs, and matching large PNGs. The local gallery runs by opening its HTML file. The published guide and code links need internet access. Include the supplied MIT license when sharing the assets. The unbranded, AI-generated method images are illustrative. Any depicted interface is fictional. Product names belong to their owners.
+
+Run these three drawing scripts and the gallery generator from the repository root with Python 3. They use the standard library and avoid external fonts or image services. Each method SVG embeds its own WebP for portability.
+
+```sh
+python3 tools/draw-architecture.py
+python3 tools/draw-method-cards.py
+python3 tools/draw-method-index.py
+python3 tools/build-visual-gallery.py
+```
+
+[Generation prompts for every new photograph](PROMPTS.md) · [MIT License](../../LICENSE)
+
+To create the large PNG exports, use `node tools/render-visuals.cjs <render-directory>` with Playwright and Chrome installed. To rebuild both image packs, extract the `originals/` directory from the complete release, run `bash azure/package.sh`, then use `python3 tools/package-visuals.py <originals-directory> <render-directory> build/auth-guidance-app.zip <output-directory>`. The smaller [four-method pack](https://github.com/FiraSenax/frank-auth-guidance/releases/download/v1.1.0/authguidance-methods.zip) is convenient for presentations. Each ZIP includes a SHA-256 manifest.
